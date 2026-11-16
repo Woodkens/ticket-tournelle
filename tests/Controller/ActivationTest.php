@@ -40,7 +40,7 @@ final class ActivationTest extends FonctionnelTestCase
 
         // Et la personne peut se connecter avec le mot de passe qu'elle a choisi
         $this->seConnecter(self::EMAIL, $motDePasse);
-        self::assertResponseRedirects('/fr');
+        self::assertResponseRedirects('/fr/tickets');
         self::assertNotNull($compte->getId());
     }
 

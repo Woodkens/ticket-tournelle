@@ -4,6 +4,7 @@ namespace App\Controller;
 
 use App\Entity\Utilisateur;
 use App\Security\Voter\AccesAdminVoter;
+use App\Security\Voter\TicketVoter;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -28,6 +29,14 @@ final class HomeController extends AbstractController
         // Le compte administrateur ne sert qu'à administrer (C5)
         if ($this->isGranted(AccesAdminVoter::ACCES_ADMIN)) {
             return $this->redirectToRoute('app_admin_comptes', ['_locale' => $locale]);
+        }
+
+        // Technicien : son tableau de bord. Autres déclarants : « Mes tickets ».
+        if ($this->isGranted(TicketVoter::FILE)) {
+            return $this->redirectToRoute('app_tickets_file', ['_locale' => $locale]);
+        }
+        if ($this->isGranted(TicketVoter::DECLARER)) {
+            return $this->redirectToRoute('app_tickets_mes', ['_locale' => $locale]);
         }
 
         return $this->redirectToRoute('app_home', ['_locale' => $locale]);

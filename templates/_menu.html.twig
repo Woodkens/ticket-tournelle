@@ -1,0 +1,31 @@
+{# Menu sous l'en-tête : chaque entrée n'apparaît que si le compte y a droit (les routes revérifient le droit). #}
+{% if app.user and is_granted('IS_AUTHENTICATED_FULLY') %}
+    {% set route = app.current_route ?? '' %}
+    <div class="bg-white border-bottom">
+        <nav class="container" aria-label="{{ 'nav.menu'|trans }}">
+            <ul class="nav tt-sous-menu">
+                {% if is_granted('TICKET_FILE') %}
+                    <li class="nav-item">
+                        <a class="nav-link{{ route == 'app_tickets_file' ? ' active' }}" href="{{ path('app_tickets_file') }}">{{ 'nav.dashboard'|trans }}</a>
+                    </li>
+                {% endif %}
+                {% if is_granted('TICKET_DECLARER') %}
+                    <li class="nav-item">
+                        <a class="nav-link{{ route == 'app_tickets_mes' ? ' active' }}" href="{{ path('app_tickets_mes') }}">{{ 'nav.my_tickets'|trans }}</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link{{ route == 'app_ticket_declarer' ? ' active' }}" href="{{ path('app_ticket_declarer') }}">{{ 'nav.declare'|trans }}</a>
+                    </li>
+                {% endif %}
+                {% if is_granted('ACCES_ADMIN') %}
+                    <li class="nav-item">
+                        <a class="nav-link{{ route starts with 'app_admin' ? ' active' }}" href="{{ path('app_admin_comptes') }}">{{ 'admin.menu.accounts'|trans }}</a>
+                    </li>
+                    {# Écrans des séances suivantes (US18, US19) : visibles mais inactifs #}
+                    <li class="nav-item"><span class="nav-link disabled" aria-disabled="true">{{ 'admin.menu.references'|trans }}</span></li>
+                    <li class="nav-item"><span class="nav-link disabled" aria-disabled="true">{{ 'admin.menu.audit'|trans }}</span></li>
+                {% endif %}
+            </ul>
+        </nav>
+    </div>
+{% endif %}

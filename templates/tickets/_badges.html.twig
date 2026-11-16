@@ -1,0 +1,8 @@
+{# Petits morceaux réutilisés : badges de priorité et de statut. Tout le texte vient de translations/. #}
+{% macro priorite(priorite) %}
+    <span class="badge {{ priorite|classe_priorite }}">{{ ('ticket.priority.' ~ priorite.value)|trans }}</span>
+{% endmacro %}
+
+{% macro statut(statut) %}
+    <span class="badge {{ statut|classe_statut }}">{{ ('ticket.status.' ~ statut.value)|trans }}</span>
+{% endmacro %}

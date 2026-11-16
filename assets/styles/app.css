@@ -95,3 +95,74 @@ body {
     border: 1px solid var(--tt-bordure);
     border-radius: 0.75rem;
 }
+
+/* ---------- Tickets (S7) ---------- */
+
+/* Priorité « Haute » : orange lisible (Bootstrap n'a pas de badge orange avec un contraste suffisant) */
+.tt-badge-haute {
+    background-color: #c2410c;
+    color: #fff;
+}
+
+/* Encadré gris « Pour fixer la priorité » du formulaire de déclaration */
+.tt-encadre {
+    background-color: var(--tt-fond);
+    border: 1px solid var(--tt-bordure);
+    border-radius: 0.5rem;
+}
+
+/* Cloche de l'en-tête et son badge rouge */
+.tt-cloche {
+    color: var(--bs-secondary-color);
+    display: inline-flex;
+    padding: 0.25rem;
+}
+
+.tt-cloche:hover,
+.tt-cloche:focus {
+    color: var(--tt-bleu);
+}
+
+.tt-cloche-badge {
+    position: absolute;
+    top: -0.35rem;
+    right: -0.6rem;
+    font-size: 0.65rem;
+}
+
+/* Historique : une puce par transition */
+.tt-evenement {
+    border-left: 3px solid var(--tt-bordure);
+    padding: 0 0 0.75rem 0.75rem;
+}
+
+.tt-evenement:last-child {
+    padding-bottom: 0;
+}
+
+/* Commentaires ; un commentaire interne est repérable d'un coup d'œil */
+.tt-commentaire {
+    border-top: 1px solid var(--tt-bordure);
+    padding: 0.75rem 0;
+}
+
+.tt-commentaire:first-child {
+    border-top: 0;
+    padding-top: 0;
+}
+
+.tt-commentaire-interne {
+    background-color: #fffbeb;
+    border-left: 3px solid #f59e0b;
+    padding-left: 0.75rem;
+}
+
+#informations dt {
+    font-size: 0.8rem;
+    font-weight: 400;
+    color: var(--bs-secondary-color);
+}
+
+#informations dd {
+    margin-bottom: 0.6rem;
+}

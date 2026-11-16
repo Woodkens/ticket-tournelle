@@ -66,7 +66,7 @@ final class MotDePasseOublieTest extends FonctionnelTestCase
         $page = $this->seConnecter(self::EMAIL, $ancien);
         self::assertSame(self::MESSAGE_GENERIQUE, $page->filter('.alert-danger')->text());
         $this->seConnecter(self::EMAIL, $nouveau);
-        self::assertResponseRedirects('/fr');
+        self::assertResponseRedirects('/fr/tickets');
 
         self::assertContains('PASSWORD_RESET_DONE', $this->actionsDuJournal());
 

@@ -1,0 +1,213 @@
+{% extends 'base.html.twig' %}
+{% import 'tickets/_badges.html.twig' as badges %}
+
+{% block title %}#{{ ticket.id }} · {{ ticket.titre }} · {{ parent() }}{% endblock %}
+
+{% block body %}
+    {# Fil d'Ariane #}
+    <nav aria-label="{{ 'ticket.detail.breadcrumb'|trans }}">
+        <ol class="breadcrumb small">
+            {% if is_granted('TICKET_FILE') %}
+                <li class="breadcrumb-item"><a href="{{ path('app_tickets_file') }}">{{ 'nav.dashboard'|trans }}</a></li>
+            {% else %}
+                <li class="breadcrumb-item"><a href="{{ path('app_tickets_mes') }}">{{ 'nav.my_tickets'|trans }}</a></li>
+            {% endif %}
+            <li class="breadcrumb-item active" aria-current="page">#{{ ticket.id }}</li>
+        </ol>
+    </nav>
+
+    {# Titre saisi par le déclarant : toujours échappé par Twig (aucun |raw dans l'application) #}
+    <h1 class="h3">#{{ ticket.id }} · {{ ticket.titre }}</h1>
+    <p class="d-flex flex-wrap gap-2 mb-4" id="badges-ticket">
+        {{ badges.priorite(ticket.priorite) }}
+        {{ badges.statut(ticket.statut) }}
+        {% if delai_depasse(ticket) %}
+            <span class="badge text-bg-danger">{{ 'ticket.target_overdue'|trans }}</span>
+        {% else %}
+            <span class="badge text-bg-light border" title="{{ echeance_ticket(ticket)|date('d/m/Y H:i') }}">
+                {{- ('ticket.target.' ~ ticket.priorite.delaiCible)|trans -}}
+            </span>
+        {% endif %}
+    </p>
+
+    <div class="row g-4">
+        {# ------------------------------------------------ Colonne de gauche #}
+        <div class="col-12 col-lg-8">
+            <section class="tt-panneau bg-white p-3 mb-4" aria-labelledby="titre-description">
+                <h2 class="h5" id="titre-description">{{ 'ticket.detail.description'|trans }}</h2>
+                {# nl2br échappe d'abord le texte, puis transforme seulement les retours à la ligne #}
+                <p class="mb-0" id="description">{{ ticket.description|nl2br }}</p>
+            </section>
+
+            <section class="tt-panneau bg-white p-3 mb-4" aria-labelledby="titre-historique">
+                <h2 class="h5" id="titre-historique">{{ 'ticket.detail.history'|trans }}</h2>
+                <ul class="list-unstyled mb-0" id="historique">
+                    {% for ligne in historique %}
+                        <li class="tt-evenement">
+                            <strong>
+                                {% if ligne.ancienStatut is null %}
+                                    {{ 'ticket.history.created'|trans }}
+                                {% elseif ligne.estUneReaffectation %}
+                                    {{ 'ticket.history.reassigned'|trans }}
+                                {% else %}
+                                    {{ ('ticket.status.' ~ ligne.ancienStatut.value)|trans }} → {{ ('ticket.status.' ~ ligne.nouveauStatut.value)|trans }}
+                                {% endif %}
+                            </strong>
+                            <span class="small text-secondary">
+                                · {{ ligne.auteur ? ligne.auteur.prenom ~ ' ' ~ ligne.auteur.nom : 'ticket.history.system'|trans }}
+                                · {{ ligne.dateChangement|date('d/m/Y H:i') }}
+                            </span>
+                            <div>
+                                {% if ligne.motif %}
+                                    {# Justification saisie par l'auteur : échappée #}
+                                    {{ ligne.motif }}
+                                {% elseif ligne.nouveauStatut.value == 'assigne' and ligne.auteur %}
+                                    {{ 'ticket.history.taken'|trans({'%nom%': ligne.auteur.prenom ~ ' ' ~ ligne.auteur.nom}) }}
+                                {% elseif ligne.nouveauStatut.value == 'cloture' and ligne.auteur is null %}
+                                    {{ 'ticket.history.auto_closed'|trans }}
+                                {% elseif ligne.nouveauStatut.value == 'cloture' %}
+                                    {{ 'ticket.history.confirmed'|trans }}
+                                {% endif %}
+                            </div>
+                        </li>
+                    {% endfor %}
+                </ul>
+            </section>
+
+            <section class="tt-panneau bg-white p-3" aria-labelledby="titre-commentaires">
+                <h2 class="h5" id="titre-commentaires">{{ 'ticket.detail.comments'|trans }}</h2>
+                <div id="commentaires">
+                    {% for commentaire in commentaires %}
+                        <article class="tt-commentaire{{ commentaire.estInterne ? ' tt-commentaire-interne' }}">
+                            <p class="small text-secondary mb-1">
+                                {{ commentaire.auteur.prenom }} {{ commentaire.auteur.nom }} · {{ commentaire.dateCreation|date('d/m/Y H:i') }}
+                                {% if commentaire.estInterne %}
+                                    <span class="badge text-bg-warning">{{ 'ticket.comment.internal_badge'|trans }}</span>
+                                {% endif %}
+                            </p>
+                            <p class="mb-0">{{ commentaire.contenu|nl2br }}</p>
+                        </article>
+                    {% else %}
+                        <p class="text-secondary">{{ 'ticket.detail.no_comment'|trans }}</p>
+                    {% endfor %}
+                </div>
+
+                {% if formulaires.commentaire is defined %}
+                    {{ form_start(formulaires.commentaire, {attr: {class: 'mt-3'}}) }}
+                        {{ form_widget(formulaires.commentaire) }}
+                        <button type="submit" class="btn btn-primary">{{ 'ticket.comment.submit'|trans }}</button>
+                    {{ form_end(formulaires.commentaire) }}
+                {% elseif ticket.statut.estFinal %}
+                    <p class="small text-secondary mb-0 mt-3">{{ 'ticket.detail.read_only'|trans }}</p>
+                {% endif %}
+            </section>
+        </div>
+
+        {# ------------------------------------------------ Colonne de droite #}
+        <div class="col-12 col-lg-4">
+            <section class="tt-panneau bg-white p-3 mb-4" aria-labelledby="titre-informations">
+                <h2 class="h5" id="titre-informations">{{ 'ticket.detail.info'|trans }}</h2>
+                <dl class="mb-0" id="informations">
+                    <dt>{{ 'ticket.detail.declarant'|trans }}</dt>
+                    <dd>{{ ticket.declarant.prenom }} {{ ticket.declarant.nom }}</dd>
+                    <dt>{{ 'ticket.col.room'|trans }}</dt>
+                    <dd>{{ ticket.salle.batiment }} · {{ ticket.salle.nom }}</dd>
+                    <dt>{{ 'ticket.col.category'|trans }}</dt>
+                    <dd>{{ ticket.categorie.libelle(app.request.locale) }}</dd>
+                    {% if ticket.equipement %}
+                        <dt>{{ 'ticket.field.equipment_short'|trans }}</dt>
+                        <dd>{{ ticket.equipement.type }}</dd>
+                    {% endif %}
+                    <dt>{{ 'ticket.detail.impact'|trans }}</dt>
+                    <dd>{{ ('ticket.impact.' ~ ticket.impact.value)|trans }}</dd>
+                    <dt>{{ 'ticket.detail.urgency'|trans }}</dt>
+                    <dd>{{ ('ticket.urgency.' ~ ticket.urgence.value)|trans }}</dd>
+                    <dt>{{ 'ticket.col.assignee'|trans }}</dt>
+                    <dd>{{ ticket.assigne ? ticket.assigne.prenom ~ ' ' ~ ticket.assigne.nom : 'ticket.detail.nobody'|trans }}</dd>
+                    <dt>{{ 'ticket.detail.created'|trans }}</dt>
+                    <dd class="mb-0">{{ ticket.dateCreation|date('d/m/Y H:i') }}</dd>
+                </dl>
+            </section>
+
+            {# Chaque carte ci-dessous n'existe que si le compte a le droit de s'en servir (TicketVoter).
+               Le serveur revérifie ce droit à l'envoi : cacher un bouton n'est pas une protection. #}
+
+            {% if is_granted('TICKET_PRENDRE', ticket) %}
+                <section class="tt-panneau bg-white p-3 mb-4">
+                    <h2 class="h5">{{ 'ticket.detail.take'|trans }}</h2>
+                    <form method="post" action="{{ path('app_ticket_prendre', {id: ticket.id}) }}" class="m-0" id="formulaire-prendre">
+                        <input type="hidden" name="_csrf_token" value="{{ csrf_token('ticket-' ~ ticket.id) }}">
+                        <button type="submit" class="btn btn-primary w-100">{{ 'ticket.queue.take_charge'|trans }}</button>
+                    </form>
+                </section>
+            {% endif %}
+
+            {% if formulaires.statut is defined %}
+                <section class="tt-panneau bg-white p-3 mb-4" id="carte-statut">
+                    <h2 class="h5">{{ 'ticket.detail.change_status'|trans }}</h2>
+                    {{ form_start(formulaires.statut) }}
+                        {{ form_widget(formulaires.statut) }}
+                        <button type="submit" class="btn btn-primary w-100">{{ 'ticket.detail.save'|trans }}</button>
+                    {{ form_end(formulaires.statut) }}
+                </section>
+            {% endif %}
+
+            {% if is_granted('TICKET_CONFIRMER', ticket) %}
+                <section class="tt-panneau bg-white p-3 mb-4" id="carte-confirmer">
+                    <h2 class="h5">{{ 'ticket.detail.confirm_title'|trans }}</h2>
+                    <p class="small text-secondary">{{ 'ticket.detail.confirm_text'|trans }}</p>
+                    <form method="post" action="{{ path('app_ticket_confirmer', {id: ticket.id}) }}" class="mb-3" id="formulaire-confirmer">
+                        <input type="hidden" name="_csrf_token" value="{{ csrf_token('ticket-' ~ ticket.id) }}">
+                        <button type="submit" class="btn btn-success w-100">{{ 'ticket.detail.confirm_submit'|trans }}</button>
+                    </form>
+                    {% if formulaires.rouvrir is defined %}
+                        {{ form_start(formulaires.rouvrir) }}
+                            {{ form_widget(formulaires.rouvrir) }}
+                            <button type="submit" class="btn btn-outline-danger w-100">{{ 'ticket.detail.reopen_submit'|trans }}</button>
+                        {{ form_end(formulaires.rouvrir) }}
+                    {% endif %}
+                </section>
+            {% endif %}
+
+            {% if formulaires.annuler is defined %}
+                <section class="tt-panneau bg-white p-3 mb-4" id="carte-annuler">
+                    <h2 class="h5">{{ 'ticket.detail.cancel_title'|trans }}</h2>
+                    {{ form_start(formulaires.annuler) }}
+                        {{ form_widget(formulaires.annuler) }}
+                        <button type="submit" class="btn btn-outline-danger w-100">{{ 'ticket.detail.cancel_submit'|trans }}</button>
+                    {{ form_end(formulaires.annuler) }}
+                </section>
+            {% endif %}
+
+            {% if formulaires.reprendre is defined %}
+                <section class="tt-panneau bg-white p-3 mb-4" id="carte-reprendre">
+                    <h2 class="h5">{{ 'ticket.detail.take_over'|trans }}</h2>
+                    {{ form_start(formulaires.reprendre) }}
+                        {{ form_widget(formulaires.reprendre) }}
+                        <button type="submit" class="btn btn-outline-primary w-100">{{ 'ticket.detail.take_over_submit'|trans }}</button>
+                    {{ form_end(formulaires.reprendre) }}
+                </section>
+            {% endif %}
+
+            {% if formulaires.affecter is defined %}
+                <section class="tt-panneau bg-white p-3 mb-4" id="carte-affecter">
+                    <h2 class="h5">{{ 'ticket.detail.assign'|trans }}</h2>
+                    {{ form_start(formulaires.affecter) }}
+                        {{ form_widget(formulaires.affecter) }}
+                        <button type="submit" class="btn btn-outline-primary w-100">{{ 'ticket.detail.assign_submit'|trans }}</button>
+                    {{ form_end(formulaires.affecter) }}
+                </section>
+            {% endif %}
+
+            {% if formulaires.priorite is defined %}
+                <section class="tt-panneau bg-white p-3" id="carte-priorite">
+                    <h2 class="h5">{{ 'ticket.detail.priority'|trans }}</h2>
+                    {{ form_start(formulaires.priorite) }}
+                        {{ form_widget(formulaires.priorite) }}
+                        <button type="submit" class="btn btn-outline-secondary w-100">{{ 'ticket.detail.priority_submit'|trans }}</button>
+                    {{ form_end(formulaires.priorite) }}
+                </section>
+            {% endif %}
+        </div>
+    </div>
+{% endblock %}
