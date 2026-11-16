@@ -1,0 +1,16 @@
+{# E-mail de suivi d'un ticket : numéro, statut et lien, RIEN d'autre (R1 §2). Aucune ressource externe. #}
+<!DOCTYPE html>
+<html lang="{{ app.locale }}">
+    <body style="font-family: Arial, Helvetica, sans-serif; color: #1f2937; line-height: 1.5;">
+        <p>{{ 'email.common.hello'|trans({'%prenom%': prenom}) }}</p>
+        <p>{{ (cle ~ '.intro')|trans(parametres) }}</p>
+        <p>
+            <a href="{{ lien }}" style="display: inline-block; padding: 10px 18px; background: #1d4ed8; color: #ffffff; text-decoration: none; border-radius: 6px;">
+                {{- 'email.ticket.button'|trans(parametres) -}}
+            </a>
+        </p>
+        <p>{{ 'email.common.copy_link'|trans }}<br>{{ lien }}</p>
+        <p style="color: #6b7280; font-size: 13px;">{{ 'email.ticket.privacy'|trans }}</p>
+        <p style="color: #6b7280; font-size: 13px;">{{ 'footer.text'|trans }}</p>
+    </body>
+</html>

@@ -3,6 +3,7 @@
 namespace App\Service;
 
 use Psr\Log\LoggerInterface;
+use Symfony\Component\Console\ConsoleEvents;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
 use Symfony\Component\HttpKernel\KernelEvents;
 
@@ -29,7 +30,11 @@ final class TachesApresReponse implements EventSubscriberInterface
 
     public static function getSubscribedEvents(): array
     {
-        return [KernelEvents::TERMINATE => 'executer'];
+        return [
+            KernelEvents::TERMINATE => 'executer',
+            // Commande console (clôture automatique lancée par cron) : pas de réponse web, on envoie à la fin de la commande
+            ConsoleEvents::TERMINATE => 'executer',
+        ];
     }
 
     /** @param callable(): void $tache */
