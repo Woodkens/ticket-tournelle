@@ -15,4 +15,14 @@ class CategorieRepository extends ServiceEntityRepository
     {
         parent::__construct($registry, Categorie::class);
     }
+
+    /**
+     * Catégories proposées dans les listes : seulement celles qui sont actives.
+     *
+     * @return list<Categorie>
+     */
+    public function actives(): array
+    {
+        return $this->findBy(['actif' => true], ['id' => 'ASC']);
+    }
 }

@@ -59,6 +59,13 @@ abstract class FonctionnelTestCase extends WebTestCase
         self::assertResponseRedirects();
     }
 
+    /** Passe à un autre compte dans le même test : on oublie la session en cours, puis on se connecte. */
+    protected function changerDeCompte(string $email, string $motDePasse): void
+    {
+        $this->client->getCookieJar()->clear();
+        $this->seConnecter($email, $motDePasse);
+    }
+
     protected function assertNonConnecte(): void
     {
         $this->client->request('GET', '/fr');
