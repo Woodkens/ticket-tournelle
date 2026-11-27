@@ -42,6 +42,13 @@ trait BaseDeTestTrait
         foreach ($tables as $table) {
             $connexion->executeStatement('DELETE FROM '.$table);
         }
+        // Catégories : on retrouve exactement les 6 données initiales du MPD, toutes actives
+        $connexion->executeStatement(
+            'DELETE FROM categorie WHERE libelle_fr NOT IN (?)',
+            [['Matériel informatique', 'Logiciel / Accès', 'Réseau', 'Infrastructures', 'Audiovisuel', "Demande d'équipement"]],
+            [\Doctrine\DBAL\ArrayParameterType::STRING],
+        );
+        $connexion->executeStatement('UPDATE categorie SET actif = 1');
         static::getContainer()->get('cache.rate_limiter')->clear();
 
         // Fichiers des pièces jointes de test (UPLOAD_DIR de .env.test, jamais le dossier de développement)

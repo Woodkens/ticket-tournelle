@@ -1,0 +1,5 @@
+{% if actif %}
+    <span class="badge text-bg-success">{{ 'admin.accounts.state.active'|trans }}</span>
+{% else %}
+    <span class="badge text-bg-secondary">{{ 'admin.accounts.state.disabled'|trans }}</span>
+{% endif %}

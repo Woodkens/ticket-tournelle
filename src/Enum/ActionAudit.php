@@ -48,6 +48,15 @@ enum ActionAudit: string
     case UploadRefuse = 'UPLOAD_REJECTED';
     /** La Direction a exporté les indicateurs en CSV (US21) : les chiffres quittent l'application. */
     case IndicateursExportes = 'INDICATORS_EXPORTED';
+    // ----- Référentiels et journal (S8, US18, US19) -----
+    case ReferentielCree = 'REFERENCE_CREATED';
+    case ReferentielModifie = 'REFERENCE_UPDATED';
+    case ReferentielDesactive = 'REFERENCE_DISABLED';
+    case ReferentielReactive = 'REFERENCE_ENABLED';
+    /** Un administrateur a consulté le journal d'audit (avec les filtres utilisés). */
+    case JournalConsulte = 'AUDIT_VIEWED';
+    /** Un administrateur a exporté le journal d'audit en CSV. */
+    case JournalExporte = 'AUDIT_EXPORTED';
     /** Salles et équipements importés depuis la console. */
     case SallesImportees = 'ROOMS_IMPORTED';
 

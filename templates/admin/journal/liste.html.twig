@@ -1,0 +1,78 @@
+{% extends 'admin/_layout.html.twig' %}
+
+{% block title %}{{ 'audit.title'|trans }} · {{ parent() }}{% endblock %}
+
+{% block body %}
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+        <h1 class="h3 mb-0">{{ 'audit.title'|trans }}</h1>
+        <a class="btn btn-primary" id="export-journal" href="{{ path('app_admin_journal_export', parametres) }}">{{ 'indicators.export'|trans }}</a>
+    </div>
+    <div class="alert alert-info" role="note">{{ 'audit.read_only'|trans }}</div>
+
+    <div class="tt-panneau bg-white p-3">
+        <form method="get" action="{{ path('app_admin_journal') }}" class="row g-2 align-items-end mb-3" role="search">
+            <div class="col-12 col-md-3">
+                <label for="action" class="form-label">{{ 'audit.col.action'|trans }}</label>
+                <select id="action" name="action" class="form-select">
+                    <option value="">{{ 'admin.accounts.all'|trans }}</option>
+                    {% for action in actions %}
+                        <option value="{{ action }}"{{ filtres.action == action ? ' selected' }}>{{ action }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-12 col-md-3">
+                <label for="acteur" class="form-label">{{ 'audit.actor_search'|trans }}</label>
+                <input type="search" id="acteur" name="acteur" value="{{ filtres.acteur }}" maxlength="100" class="form-control">
+            </div>
+            <div class="col-6 col-md-2">
+                <label for="du" class="form-label">{{ 'indicators.from'|trans }}</label>
+                <input type="date" id="du" name="du" value="{{ filtres.du }}" class="form-control">
+            </div>
+            <div class="col-6 col-md-2">
+                <label for="au" class="form-label">{{ 'indicators.to'|trans }}</label>
+                <input type="date" id="au" name="au" value="{{ filtres.au }}" class="form-control">
+            </div>
+            <div class="col-12 col-md-2">
+                <button type="submit" class="btn btn-outline-secondary w-100">{{ 'admin.accounts.filter'|trans }}</button>
+            </div>
+        </form>
+
+        <div class="table-responsive">
+            <table class="table table-sm align-middle mb-0" id="journal">
+                <caption class="visually-hidden">{{ 'audit.title'|trans }}</caption>
+                <thead>
+                    <tr>
+                        <th scope="col">{{ 'audit.col.date'|trans }}</th>
+                        <th scope="col">{{ 'audit.col.action'|trans }}</th>
+                        <th scope="col">{{ 'audit.col.actor'|trans }}</th>
+                        <th scope="col">{{ 'audit.col.ip'|trans }}</th>
+                        <th scope="col">{{ 'audit.col.target'|trans }}</th>
+                        <th scope="col">{{ 'audit.col.detail'|trans }}</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for ligne in lignes %}
+                        <tr data-ligne="{{ ligne.id }}">
+                            <td class="text-nowrap">{{ ligne.dateAction|date('d/m/Y H:i:s') }}</td>
+                            <td><code>{{ ligne.action }}</code></td>
+                            <td>{{ ligne.acteur ? ligne.acteur.prenom ~ ' ' ~ ligne.acteur.nom : '—' }}{% if ligne.acteur %}<div class="small text-secondary">{{ ligne.acteur.email }}</div>{% endif %}</td>
+                            <td class="text-nowrap">{{ ligne.ip }}</td>
+                            <td class="text-nowrap">{{ ligne.cibleType ? ligne.cibleType ~ (ligne.cibleId ? ' #' ~ ligne.cibleId : '') : '—' }}</td>
+                            {# Le détail peut contenir un texte saisi (justification, libellé) : échappé par Twig #}
+                            <td class="small">{{ ligne.detail ?? '' }}</td>
+                        </tr>
+                    {% else %}
+                        <tr><td colspan="6" class="text-center text-secondary py-4">{{ 'audit.empty'|trans }}</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <nav class="d-flex justify-content-between align-items-center mt-3" aria-label="{{ 'admin.accounts.pagination'|trans }}">
+            <a class="btn btn-sm btn-outline-secondary{{ page <= 1 ? ' disabled' }}" href="{{ path('app_admin_journal', parametres|merge({page: page - 1})) }}">{{ 'admin.accounts.previous'|trans }}</a>
+            <span class="small text-secondary">{{ 'audit.page'|trans({'%page%': page, '%pages%': pages, '%total%': total}) }}</span>
+            <a class="btn btn-sm btn-outline-secondary{{ page >= pages ? ' disabled' }}" href="{{ path('app_admin_journal', parametres|merge({page: page + 1})) }}">{{ 'admin.accounts.next'|trans }}</a>
+        </nav>
+    </div>
+    <p class="small text-secondary mt-3">{{ 'audit.note'|trans }}</p>
+{% endblock %}
