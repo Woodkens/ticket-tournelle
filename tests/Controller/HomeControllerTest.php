@@ -50,8 +50,8 @@ final class HomeControllerTest extends FonctionnelTestCase
         self::assertResponseIsSuccessful();
         self::assertSelectorTextContains('h1', 'Welcome to Ticket\'Tournelle');
         self::assertSelectorExists('html[lang="en"]');
-        // Le sélecteur de langue garde la page courante
-        self::assertSelectorExists('.tt-langues a[href="/fr"]');
+        // Le sélecteur de langue garde la page courante (compte connecté : bouton POST qui enregistre le choix, D-45)
+        self::assertSelectorExists('.tt-langues form[action="/en/compte/langue"] input[name="retour"][value="/fr"]');
     }
 
     public function testLangueNonPriseEnChargeDonne404(): void

@@ -59,6 +59,14 @@ body {
     border-left: 1px solid var(--tt-bordure);
 }
 
+/* Compte connecté : le choix de langue est un bouton (POST, D-45), affiché comme les liens du visiteur */
+.tt-langues .btn-link {
+    border: 0;
+    border-radius: 0;
+    font-size: inherit;
+    text-decoration: none;
+}
+
 /* « Mot de passe oublié ? » : visible mais inactif jusqu'à la S6 */
 .tt-lien-inactif {
     color: var(--bs-secondary-color);

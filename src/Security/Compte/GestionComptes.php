@@ -112,6 +112,24 @@ final class GestionComptes
         $this->journal->tracerCompte(ActionAudit::CompteDesactive, $acteur, $cible);
     }
 
+    /**
+     * Le titulaire choisit FR ou EN dans le sélecteur de l'en-tête (US03, D-45). Ce n'est pas une action
+     * d'administration : chacun ne change que SA langue, celle du compte connecté. Rien n'est écrit si la
+     * langue ne change pas.
+     */
+    public function changerSaLangue(Utilisateur $compte, Langue $langue): void
+    {
+        $ancienne = $compte->getLangue();
+        if ($ancienne === $langue) {
+            return;
+        }
+
+        $compte->setLangue($langue);
+        $this->entityManager->flush();
+
+        $this->journal->tracerCompte(ActionAudit::LangueChangee, $compte, $compte, sprintf('%s > %s', $ancienne->value, $langue->value));
+    }
+
     public function reactiver(Utilisateur $acteur, Utilisateur $cible): void
     {
         $this->exiger($this->regles->refusReactivation($cible));
