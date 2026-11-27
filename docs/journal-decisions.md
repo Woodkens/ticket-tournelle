@@ -325,3 +325,66 @@ Binôme : William Matondo Ngongo · Woodkens Guervil. Une entrée par choix nota
 - **Justification** : une adresse fixe pour les e-mails n'aurait protégé que les e-mails, alors que toutes les redirections utilisaient aussi l'en-tête ; contrôler le nom à l'entrée protège tout le site d'un coup. Deux barrières indépendantes valent mieux qu'une : si la configuration de Nginx change, Symfony refuse encore, et sans réglage la production n'accepte que localhost.
 - **Lien** : US10, ENF-04, ENF-29, R1 §2 (page de connexion, notifications e-mail) et §4 (défense en profondeur), D-20, D-35. Preuve : `docs/recette/mise-a-jour-securite-2026-11.md`.
 - **Auteur** : William
+
+### D-37 — Pièces jointes : contrôles côté serveur et ré-encodage de l'image
+- **Date** : 27/11/2026
+- **Contexte** : une photo envoyée par un personnel peut être un script déguisé (`.php` renommé en `.jpg`), un fichier « polyglotte » (à la fois image valide et script), ou porter la position GPS de la personne dans ses métadonnées EXIF.
+- **Options étudiées** : contrôler seulement l'extension ; contrôler extension, type MIME lu dans le contenu et signature (magic number) ; en plus, décoder puis réécrire l'image avec GD (paquet Debian `php8.4-gd`).
+- **Choix** : les six contrôles (taille 5 Mo, extension, type MIME par `fileinfo`, signature, cohérence extension/contenu, 25 millions de pixels au plus) puis ré-encodage par GD (orientation appliquée, grand côté réduit à 2 560 px) ; nom aléatoire, stockage hors de `public/`, affichage seulement par un contrôleur qui vérifie le droit de voir le ticket ; chaque refus journalisé (`UPLOAD_REJECTED`). Le champ fichier de Symfony est remplacé par un champ HTML simple : il refusait seul les fichiers trop gros, sans journaliser.
+- **Justification** : réécrire l'image ne garde que les pixels, ce qui supprime l'EXIF et tout code caché, même dans un fichier qui a passé les contrôles. Les limites sont étagées (Nginx 7 Mo, PHP 6 Mo, application 5 Mo) pour qu'un fichier de 6 Mo soit refusé, et noté, par l'application elle-même.
+- **Lien** : US11, ENF-30, ENF-14, R1 §3.4, D-27 (IDOR), MPD (`piece_jointe.empreinte`).
+- **Auteur** : William
+
+### D-38 — Indicateurs de pilotage : définitions, calcul pur et export CSV
+- **Date** : 27/11/2026
+- **Contexte** : la Direction a besoin d'indicateurs (US07, H1) dont chacun doit se définir en une phrase et se vérifier.
+- **Options étudiées** : calculer en SQL directement dans le contrôleur ; une fonction PHP pure, testée sur un jeu de tickets inventé ; pour la récurrence, la part des tickets rouverts ou la part des tickets précédés d'une panne au même endroit.
+- **Choix** : `CalculIndicateurs`, fonction pure : délai de résolution sans le temps « En attente », prise en charge comparée à l'échéance de la priorité (CdC §4.2), récurrence = autre ticket même salle et même catégorie dans les 30 jours précédents ; barres en CSS sans bibliothèque ; lecture pour technicien, administrateur et Direction, export CSV pour la Direction seulement (CdC §2.1), protégé contre l'injection de formules ; PDF par l'impression du navigateur, PDF serveur reporté.
+- **Justification** : une fonction qui ne lit pas la base se teste sur des données dont on connaît d'avance chaque résultat, ce qui rend les chiffres défendables devant le MOA. La récurrence par lieu repère les pannes qui reviennent, ce qui aide à décider d'un remplacement de matériel.
+- **Lien** : US07, US21, H1, CdC §2.1, §3.1 et §4.2, H16.
+- **Auteur** : Woodkens
+
+### D-39 — Écrans « Catégories et salles » et « Journal d'audit »
+- **Date** : 27/11/2026
+- **Contexte** : l'administrateur doit adapter les référentiels sans modifier le code (US18) et lire le journal en cas d'incident (US19).
+- **Options étudiées** : suppression des éléments inutiles ; désactivation (colonne `actif`) ; journal consultable seulement en SQL, ou écran en lecture seule.
+- **Choix** : ajout, modification, désactivation et réactivation des catégories (libellés FR et EN), salles et équipements, sans suppression ; au moins une catégorie et une salle restent actives ; écran du journal en lecture seule avec filtres, pagination et export CSV ; consulter et exporter le journal sont eux-mêmes journalisés.
+- **Justification** : supprimer une salle casserait l'historique des tickets et fausserait les indicateurs, alors que la désactiver la retire seulement des formulaires. Le journal contient des adresses IP et des actions : savoir qui l'a lu fait partie de sa protection.
+- **Lien** : US18, US19, H10, ENF-16, ENF-17, CdC §2.1, MPD (`salle.actif`, `equipement.actif`).
+- **Auteur** : Woodkens
+
+### D-40 — Test automatique du bilinguisme
+- **Date** : 27/11/2026
+- **Contexte** : C2 et ENF-27 exigent 100 % des textes en français et en anglais ; une clé oubliée s'affiche telle quelle (« ticket.flash.created ») sans que personne ne le voie.
+- **Options étudiées** : relecture à la main en S9 seulement ; commande `debug:translation` ; test qui compare les catalogues, cherche les clés dans le code et affiche les pages en anglais.
+- **Choix** : `TraductionsTest` : mêmes clés en fr et en en, chaque clé écrite dans le code ou les gabarits présente dans les deux langues, clés construites à partir des énumérations vérifiées, et aucun texte français de plusieurs mots sur 18 pages affichées en anglais.
+- **Justification** : le test échoue dès qu'une traduction manque, à chaque modification, alors qu'une relecture ne se fait qu'une fois. Limite connue : un mot isolé laissé en français n'est pas détecté, la relecture de S9 reste nécessaire.
+- **Lien** : C2, ENF-27, CdC §7.
+- **Auteur** : Woodkens
+
+### D-41 — En-têtes de sécurité : CSP stricte avec jeton, posés par Symfony et Nginx
+- **Date** : 27/11/2026
+- **Contexte** : ENF-29 demande une Content-Security-Policy, X-Frame-Options et HSTS ; les deux scripts écrits dans la page par `importmap()` empêchaient une CSP sans `'unsafe-inline'`.
+- **Options étudiées** : CSP avec `'unsafe-inline'` ; paquet `nelmio/security-bundle` ; un écouteur Symfony qui tire un jeton (nonce) à chaque requête ; en-têtes dans Nginx ou dans Symfony.
+- **Choix** : écouteur `EnTetesSecuriteSubscriber` sans nouvelle dépendance : CSP stricte avec nonce posé sur les scripts d'`importmap()`, X-Frame-Options, nosniff, Referrer-Policy, Permissions-Policy sur toutes les réponses de l'application ; Nginx pose HSTS en production, les mêmes en-têtes sur les fichiers statiques, masque les versions, et réserve `/admin` aux postes autorisés (`__RESEAU_ADMIN__`) ; `expose_php = off`.
+- **Justification** : un script injecté n'a pas le jeton, le navigateur le bloque même si l'échappement de Twig était contourné ; poser ces en-têtes dans Symfony permet de les vérifier par des tests automatiques. HSTS reste dans Nginx et en production seulement, sinon il bloquerait « localhost » pour les autres projets du poste.
+- **Lien** : ENF-29, R1 §2 et §4 (principe 2, poste autorisé), D-13, D-17, D-36.
+- **Auteur** : William
+
+### D-42 — Journal de sécurité écrit par rsyslog, et non par l'application
+- **Date** : 27/11/2026
+- **Contexte** : en production, Monolog écrivait lui-même `/var/log/tickettournelle/security.log` : le compte de l'application devait pouvoir écrire ce fichier, donc aussi le modifier ou l'effacer (ENF-16).
+- **Options étudiées** : fichier écrit par l'application ; journald seul ; syslog vers rsyslog qui écrit le fichier sous root.
+- **Choix** : Monolog envoie le canal d'audit à syslog (`tickettournelle`, `local3`) ; rsyslog écrit le fichier en `root:adm`, `640` ; logrotate mensuel, 6 mois gardés ; journaux de Nginx gardés 26 semaines ; les erreurs de PHP vont dans le journal de PHP-FPM.
+- **Justification** : l'application peut ajouter une ligne mais ne peut plus toucher aux anciennes, si bien qu'un attaquant qui prend la main sur elle ne peut pas effacer ses traces. Le fichier reste lisible par le groupe `adm`, celui des administrateurs du serveur.
+- **Lien** : ENF-14, ENF-16, ENF-17, R1 §4 (cloisonnement) et §6.5, H8.
+- **Auteur** : William
+
+### D-43 — Sauvegarde chiffrée par clé publique et test de restauration sur base vide
+- **Date** : 27/11/2026
+- **Contexte** : une sauvegarde est une copie complète des données : volée, c'est une fuite totale (R1 §2), et une sauvegarde jamais restaurée ne prouve rien (ENF-21).
+- **Options étudiées** : copie non chiffrée ; chiffrement avec un mot de passe gardé sur le serveur ; chiffrement avec la clé publique `age`, la clé privée restant hors du serveur.
+- **Choix** : compte SQL `tt_backup` en lecture seule ; base, pièces jointes et manifeste (nombres de lignes, empreinte SHA-256 de chaque fichier) chiffrés avec la clé publique `age` ; destination sur un support séparé (refusée si elle est sur le même disque que la base, sauf en dev) ; rétention 14 jours, cron à 2 h 30 ; script de restauration de test sur une base `*_restauration`, jamais sur la vraie, avec contrôle de chaque pièce jointe.
+- **Justification** : le serveur sait chiffrer mais pas déchiffrer, donc un serveur ou un disque de sauvegarde volé ne livre rien. La clé privée, générée par le binôme, est gardée sur une clé USB et en copie papier au lycée, jamais dans Git.
+- **Lien** : ENF-18, ENF-19, ENF-20, ENF-21, ENF-24, R1 §2 (sauvegardes) et §4, C3.
+- **Auteur** : William

@@ -39,7 +39,7 @@ Mots de passe de base de données, clé de l'application (APP\_SECRET), identifi
 
 | ID | Exigence | Vérification |
 | --- | --- | --- |
-| ENF-10 | Secrets uniquement dans `.env.local` sur le serveur, droits 640 (root:www-data) | `ls -l .env.local` sur le serveur |
+| ENF-10 | Secrets uniquement dans `.env.local` sur le serveur, droits 640 (root et le groupe du compte dédié de PHP-FPM, `tickettournelle`) ; mot de passe du compte de sauvegarde dans `/etc/tickettournelle/sauvegarde.cnf` (root, 600) | `ls -l .env.local` sur le serveur |
 | ENF-11 | `.env.local` dans le `.gitignore` dès le premier commit ; le `.env` committé ne contient que des valeurs factices | Scan des secrets (gitleaks) sur tout l'historique Git : 0 alerte |
 | ENF-12 | Secrets de production différents de ceux de développement ; jamais transmis par Trello, e-mail ou l'espace collaboratif | Revue du Trello et de l'espace collaboratif avant S10 |
 | ENF-13 | Un secret exposé est changé immédiatement, même retiré du dépôt (il reste dans l'historique) | Procédure écrite dans le README technique |
@@ -50,7 +50,7 @@ Mots de passe de base de données, clé de l'application (APP\_SECRET), identifi
 | --- | --- | --- |
 | ENF-14 | Journaliser : connexions réussies et échouées, blocages, réinitialisations de mot de passe et de 2FA, actions d'administration, changements de statut, refus d'accès (403), uploads refusés | Chaque action déclenchée en recette apparaît dans le journal |
 | ENF-15 | Chaque entrée contient : acteur (s'il est connu), action, cible, adresse IP, horodatage | Lecture d'une entrée de JOURNAL\_AUDIT |
-| ENF-16 | Stockage double : table JOURNAL\_AUDIT (l'application peut seulement ajouter, ni modifier ni supprimer) et fichier `/var/log/tickettournelle/security.log` (propriétaire root:adm) | Tentative d'UPDATE sur JOURNAL\_AUDIT avec le compte applicatif → refusée |
+| ENF-16 | Stockage double : table JOURNAL\_AUDIT (l'application peut seulement ajouter, ni modifier ni supprimer) et fichier `/var/log/tickettournelle/security.log` (propriétaire root:adm), écrit par rsyslog et non par l'application (D-42) | Tentative d'UPDATE sur JOURNAL\_AUDIT avec le compte applicatif → refusée |
 | ENF-17 | Jamais de mot de passe, de code TOTP ni de contenu de ticket dans les journaux ; conservation 6 mois avec rotation (logrotate) ; consultation réservée aux administrateurs | Recherche d'un mot de passe de test dans les journaux : absent |
 
 ## 5. Sauvegarde et restauration
@@ -58,7 +58,7 @@ Mots de passe de base de données, clé de l'application (APP\_SECRET), identifi
 | ID | Exigence | Vérification |
 | --- | --- | --- |
 | ENF-18 | Sauvegarde quotidienne automatique (cron) de la base et des pièces jointes | Présence d'une sauvegarde datée de la veille |
-| ENF-19 | Sauvegarde chiffrée, copiée sur un support séparé du serveur, lisible par root seulement | Contrôle de la destination et des droits |
+| ENF-19 | Sauvegarde chiffrée avec une clé publique (la clé privée n'est jamais sur le serveur), copiée sur un support séparé du serveur, lisible par root seulement (D-43) | Contrôle de la destination et des droits ; refus d'une destination sur le même disque |
 | ENF-20 | Rétention de 14 jours : les sauvegardes plus anciennes sont supprimées automatiquement | Nombre de sauvegardes conservées ≤ 14 |
 | ENF-21 | Restauration réellement testée en S8 sur une base vide, avec rapport (durée, données retrouvées) | Rapport de test de restauration (jalon S8) |
 
@@ -95,6 +95,6 @@ Les valeurs cibles ci-dessous sont des choix du binôme, cohérents avec les hyp
 | ENF-27 | Bilinguisme (C2) | 100 % des libellés, messages d'erreur et e-mails disponibles en français et en anglais ; aucun texte écrit en dur dans le code | Revue de toutes les vues en anglais en S9 |
 | ENF-28 | Accessibilité minimale | Chaque champ de formulaire a un libellé, contraste suffisant, navigation possible au clavier | Contrôle visuel et navigation clavier en S9 |
 | ENF-29 | Transport et en-têtes | HTTPS obligatoire (HTTP redirigé), HSTS, Content-Security-Policy, X-Frame-Options ; mode debug désactivé en production | Analyse des en-têtes de réponse en S8 |
-| ENF-30 | Pièces jointes | JPG et PNG uniquement, 5 Mo maximum, type vérifié côté serveur (extension + MIME + magic number), fichier renommé et stocké hors de la racine web | Envoi d'un .php renommé en .jpg → refusé |
+| ENF-30 | Pièces jointes | JPG et PNG uniquement, 5 Mo maximum, type vérifié côté serveur (extension + MIME + magic number + dimensions), image ré-encodée (métadonnées EXIF et code caché retirés), fichier renommé et stocké hors de la racine web, affiché seulement à qui peut voir le ticket (D-37) | Envoi d'un .php renommé en .jpg → refusé |
 | ENF-31 | Données personnelles (RGPD) | Seules les données nécessaires sont collectées (nom, prénom, e-mail professionnel) ; aucun hébergement tiers ; durées de conservation selon H8 | Revue du MCD et de la configuration |
 | ENF-32 | Maintenabilité | Code sur Git avec revue croisée avant fusion ; README technique à jour (installation, configuration, procédures) | README relu par l'autre membre du binôme |
