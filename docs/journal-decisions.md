@@ -316,3 +316,12 @@ Binôme : William Matondo Ngongo · Woodkens Guervil. Une entrée par choix nota
 - **Justification** : une version de correctif ne change pas le comportement de l'application, et les 197 tests le confirment ; Twig passe d'une version mineure parce qu'aucune 3.30.x corrigée n'existe. Ne pas être exposé aujourd'hui ne suffit pas : la configuration évoluera (relais SMTP, proxy), et ENF-23 exige 0 vulnérabilité connue à la livraison.
 - **Lien** : ENF-23, ENF-22, R1 §2 (dépendances tierces), D-05, H6. Détail et preuves : `docs/recette/mise-a-jour-securite-2026-11.md`.
 - **Auteur** : William
+
+### D-36 — Seuls les noms de serveur connus sont acceptés dans l'en-tête Host
+- **Date** : 27/11/2026
+- **Contexte** : en analysant les avis de D-35, on a constaté que Symfony construisait les adresses absolues avec l'en-tête `Host` de la requête, que n'importe qui peut écrire : une demande « mot de passe oublié » envoyée avec `Host: evil.example` produisait un vrai e-mail du lycée dont le lien, jeton compris, pointait vers evil.example (empoisonnement du lien de réinitialisation, défaut présent depuis la S6).
+- **Options étudiées** : construire les liens des e-mails à partir d'une adresse fixe seulement ; contrôler le nom dans Symfony (`framework.trusted_hosts`) ; le contrôler dans Nginx (serveur par défaut qui rejette les noms inconnus).
+- **Choix** : les deux contrôles. `trusted_hosts` lit la variable `TRUSTED_HOSTS` (`^localhost$` en dev et en test, le nom du serveur du lycée dans `.env.local` en production) et répond 400 à un nom inconnu ; Nginx a un serveur par défaut qui coupe la connexion (444) ou refuse la négociation TLS, et redirige HTTP vers `$server_name` au lieu de l'en-tête reçu.
+- **Justification** : une adresse fixe pour les e-mails n'aurait protégé que les e-mails, alors que toutes les redirections utilisaient aussi l'en-tête ; contrôler le nom à l'entrée protège tout le site d'un coup. Deux barrières indépendantes valent mieux qu'une : si la configuration de Nginx change, Symfony refuse encore, et sans réglage la production n'accepte que localhost.
+- **Lien** : US10, ENF-04, ENF-29, R1 §2 (page de connexion, notifications e-mail) et §4 (défense en profondeur), D-20, D-35. Preuve : `docs/recette/mise-a-jour-securite-2026-11.md`.
+- **Auteur** : William

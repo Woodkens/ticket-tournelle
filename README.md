@@ -174,7 +174,24 @@ Ce que fait le script :
   par root seulement), donc **hors du dépôt Git** (D-13) ;
 - il installe la configuration Nginx : le port 80 **redirige** vers le 443, TLS 1.2 et 1.3 uniquement ;
 - seul `public/` est exposé, seul `index.php` est exécuté (tout autre `.php` → 404, scénario R1 §3.4),
-  fichiers cachés (`.env`, `.git`) refusés, version de Nginx masquée, pièces jointes limitées à 5 Mo.
+  fichiers cachés (`.env`, `.git`) refusés, version de Nginx masquée, pièces jointes limitées à 5 Mo ;
+- un **serveur par défaut** rejette toute requête dont l'en-tête `Host` n'est pas `localhost` (D-36) :
+  connexion coupée (444) en HTTP, négociation TLS refusée ou `421` en HTTPS.
+
+Le même contrôle existe côté Symfony : `framework.trusted_hosts` lit la variable `TRUSTED_HOSTS`
+(`^localhost$` dans `.env`). **Sur le serveur du lycée**, régler dans `.env.local` le vrai nom et l'adresse des
+liens envoyés par la console (clôture automatique), sinon le site n'accepte que `localhost` :
+
+```bash
+TRUSTED_HOSTS='^tickettournelle\.lycee\.example$'
+DEFAULT_URI=https://tickettournelle.lycee.example
+```
+
+Vérification après installation (attendu : `421`, la requête n'atteint pas l'application) :
+
+```bash
+curl -sk -o /dev/null -w '%{http_code}\n' -H 'Host: evil.example' https://localhost/fr/tickets
+```
 
 Au premier accès à `https://localhost/`, le navigateur affiche un avertissement (émetteur inconnu) :
 c'est normal pour un certificat auto-signé, on l'accepte une fois. Le chiffrement est le même.

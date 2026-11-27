@@ -2,6 +2,16 @@
 framework:
     secret: '%env(APP_SECRET)%'
 
+    # Noms de serveur acceptés dans l'en-tête Host (D-36). Symfony construit les adresses absolues (redirections,
+    # liens des e-mails) avec cet en-tête, que n'importe qui peut écrire : sans cette liste, une demande
+    # « mot de passe oublié » envoyée avec « Host: evil.example » produisait un lien vers evil.example.
+    # Un nom absent de la liste donne une erreur 400, avant tout traitement.
+    # La liste vient de la variable TRUSTED_HOSTS (expressions régulières séparées par des virgules) :
+    #   - .env (dev, test) : '^localhost$' ;
+    #   - serveur du lycée : .env.local, par exemple '^tickettournelle\.lycee\.example$'.
+    # Si elle n'est pas réglée en production, seul « localhost » est accepté : le site refuse tout, il ne laisse rien passer.
+    trusted_hosts: '%env(TRUSTED_HOSTS)%'
+
     # Session (R1 §6.3). Elle n'est démarrée que si on y lit ou écrit quelque chose.
     session:
         # ENF-06 : cookie envoyé seulement en HTTPS, illisible par JavaScript,
