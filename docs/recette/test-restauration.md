@@ -27,7 +27,9 @@ ENF-21, ENF-24 (remise en service en moins d'une demi-journée). Décision : D-4
 | 6 | La remise en service est assez rapide | durée totale mesurée (ENF-24 : moins d'une demi-journée) |
 
 Le script n'écrase **jamais** la vraie base ni les vraies pièces jointes : il restaure dans la base
-`tickettournelle_restauration` et dans `/var/tmp/tickettournelle-restauration/`.
+`tickettournelle_restauration`. La copie en clair de l'archive, extraite dans `/var/tmp/tickettournelle-restauration.XXXXXX`,
+est **toujours effacée par le script** à la fin, même en cas d'échec ou de Ctrl+C. Les restes d'un test coupé
+brutalement sont effacés au lancement suivant : la copie en clair ne peut pas rester sur le disque par oubli.
 
 ## 2. Procédure (à lancer par le testeur)
 
@@ -53,14 +55,15 @@ Le script n'écrase **jamais** la vraie base ni les vraies pièces jointes : il 
 
 4. Recopier le rapport affiché à la fin dans le tableau du §3, et faire les captures.
 
-5. Examiner si besoin la base restaurée, puis la supprimer (c'est une copie de test) :
+5. Examiner si besoin la base restaurée, puis la supprimer avec la commande affichée à la fin du script (c'est une
+   copie de test ; la copie en clair de l'archive a déjà été effacée par le script) :
 
    ```bash
    sudo mariadb tickettournelle_restauration -e "SELECT id_ticket, statut, date_creation FROM ticket ORDER BY id_ticket DESC LIMIT 5"
    ```
 
    ```bash
-   sudo mariadb -e 'DROP DATABASE tickettournelle_restauration' && sudo rm -rf /var/tmp/tickettournelle-restauration
+   sudo mariadb -e 'DROP DATABASE IF EXISTS tickettournelle_restauration'
    ```
 
 ## 3. Résultats
