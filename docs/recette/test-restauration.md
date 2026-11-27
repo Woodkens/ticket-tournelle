@@ -43,8 +43,9 @@ Le script n'écrase **jamais** la vraie base ni les vraies pièces jointes : il 
    sudo ls -l /var/backups/tickettournelle-externe/
    ```
 
-3. Lancer le test de restauration avec la **clé privée**, qui n'est pas sur le serveur : la brancher (clé USB)
-   le temps du test, puis la retirer. Remplacer le nom du fichier :
+3. Lancer le test de restauration avec la **clé privée**, sur le poste qui la garde (poste de développement),
+   **jamais sur le serveur**, même le temps du test (D-43, D-47). Pour une sauvegarde du serveur, copier d'abord
+   l'archive et son `.sha256` vers ce poste (`docs/installation-vm.md`, P10). Remplacer le nom du fichier :
 
    ```bash
    sudo deploy/commun/restauration.sh /var/backups/tickettournelle-externe/tickettournelle-AAAAMMJJ-HHMMSS.tar.age /chemin/vers/cle-sauvegarde-tickettournelle.txt
