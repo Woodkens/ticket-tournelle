@@ -397,3 +397,5 @@ Binôme : William Matondo Ngongo · Woodkens Guervil. Une entrée par choix nota
 - **Justification** : c'est le push qui publie le code sur le dépôt partagé, c'est donc là que la relecture protège vraiment, et un même lot peut regrouper plusieurs fusions. Les deux membres continuent de relire tout le code, ce qui permet à chacun de défendre à l'oral la partie de l'autre.
 - **Lien** : ENF-32, README A.2, CdC §8 (travail transverse : revue croisée).
 - **Auteur** : binôme
+
+> **Relecture avant push — 27/11/2026** : S8 relue par William Matondo Ngongo et Woodkens Guervil avant le push (13 commits, `git log origin/main..df959a1`).
