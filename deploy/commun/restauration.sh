@@ -36,8 +36,17 @@ age -d -i "$CLE_PRIVEE" "$ARCHIVE" | tar -C "$DOSSIER" -xf - || { echo "Déchiff
 CONTENU=$(find "$DOSSIER" -mindepth 1 -maxdepth 1 -type d | head -1)
 ok "archive déchiffrée dans $CONTENU"
 ( cd "$CONTENU" && sha256sum -c --quiet empreintes.sha256 ) && ok "empreintes de tous les fichiers (base.sql et pièces jointes)" || ko "empreintes des fichiers"
-# shellcheck source=/dev/null
-. "$CONTENU/manifeste.txt"
+# Le manifeste est LU ligne par ligne, jamais exécuté (D-49) : une archive fabriquée avec la clé publique, qui n'est
+# pas secrète, ne peut pas y glisser une commande lancée en root. Seules six clés connues sont acceptées.
+while IFS= read -r ligne; do
+    [[ "$ligne" =~ ^(date|base|tickets|utilisateurs|pieces_jointes|journal_audit)=([A-Za-z0-9_-]+)$ ]] \
+        || { echo "Ligne inattendue dans le manifeste : restauration arrêtée, rien n'a été importé." >&2; exit 1; }
+    printf -v "${BASH_REMATCH[1]}" '%s' "${BASH_REMATCH[2]}"
+done < "$CONTENU/manifeste.txt"
+for cle in tickets utilisateurs pieces_jointes journal_audit; do
+    [[ "${!cle:-}" =~ ^[0-9]+$ ]] || { echo "Manifeste incomplet ($cle) : restauration arrêtée, rien n'a été importé." >&2; exit 1; }
+done
+ok "manifeste lu : ${tickets} tickets, ${utilisateurs} comptes, ${pieces_jointes} pièces jointes, ${journal_audit} lignes du journal"
 
 echo "== 3. Restauration dans la base vide « $CIBLE »"
 mariadb -e "DROP DATABASE IF EXISTS \`$CIBLE\`; CREATE DATABASE \`$CIBLE\` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"

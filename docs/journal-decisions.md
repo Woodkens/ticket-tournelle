@@ -454,3 +454,12 @@ Binôme : William Matondo Ngongo · Woodkens Guervil. Une entrée par choix nota
 - **Justification** : la clé ne touche jamais le serveur, et les données en clair ne transitent que dans le tunnel SSH chiffré, sans copie intermédiaire sur un disque : un serveur compromis ne voit ni la clé ni les anciennes sauvegardes. Rien n'étant effacé, une restauration ratée se défait, et une archive piégée (fabriquée avec la clé publique, qui n'est pas secrète) ne peut ni écrire hors de ses dossiers ni faire exécuter une commande.
 - **Lien** : D-43, D-47, ENF-19, ENF-21, R1 §4, `docs/exploitation.md` §14, `deploy/prod/restaurer-depuis-flux.sh`.
 - **Auteur** : Woodkens
+
+### D-49 — Le manifeste d'une sauvegarde est lu, jamais exécuté
+- **Date** : 27/11/2026
+- **Contexte** : faille trouvée en relecture : `restauration.sh` chargeait le manifeste avec `. manifeste.txt`, donc une archive fabriquée avec la clé publique, qui n'est pas secrète, pouvait faire exécuter une commande en root (`tickets=$(…)`).
+- **Options étudiées** : garder `.` en faisant confiance aux archives ; lire le manifeste ligne par ligne, avec une liste fermée de clés.
+- **Choix** : le manifeste est lu ligne par ligne, et seules six clés connues avec des valeurs simples sont acceptées, comme dans `restaurer-depuis-flux.sh`. Le test `ManifesteJamaisExecuteTest` interdit qu'un script de `deploy/` exécute le manifeste, et vérifie qu'un manifeste piégé ne crée aucun fichier.
+- **Justification** : une donnée venue d'une archive doit être lue comme une donnée, jamais exécutée comme du code. Faille corrigée avant toute restauration sur le serveur.
+- **Lien** : D-43, D-48, ENF-21, R1 §4.
+- **Auteur** : Woodkens
