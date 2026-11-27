@@ -15,9 +15,10 @@ use Symfony\Component\Routing\Attribute\Route;
 /**
  * Sélecteur FR/EN d'un compte connecté : la langue choisie est enregistrée dans son profil (US03, C2, D-45).
  *
- * POST et jeton CSRF, parce qu'on modifie une donnée : un simple lien (GET) pourrait être déclenché à l'insu de
- * la personne par une image ou un lien piégé. Un visiteur non connecté garde de simples liens : pour lui, rien
- * n'est enregistré, seule l'adresse de la page change.
+ * POST et jeton CSRF, parce qu'on modifie une donnée. Avec un simple lien (GET), un lien cliqué ou une redirection
+ * depuis un autre site suffirait à changer la langue à l'insu de la personne : lors de cette navigation de premier
+ * niveau, le cookie SameSite=Lax est envoyé (il n'est bloqué que pour une requête secondaire, comme une image).
+ * Un visiteur non connecté garde de simples liens : pour lui, rien n'est enregistré, seule l'adresse de la page change.
  */
 final class LangueController extends AbstractController
 {

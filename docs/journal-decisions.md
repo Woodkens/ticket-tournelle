@@ -411,6 +411,6 @@ Binôme : William Matondo Ngongo · Woodkens Guervil. Une entrée par choix nota
   - Journal : le changement est journalisé (`LANGUAGE_CHANGED`, « fr > en »).
   - À la connexion : la page gardée par Symfony est réécrite dans la langue du profil, pour tout compte, administrateurs compris (code TOTP).
   - Visiteur : il garde de simples liens, rien n'est enregistré.
-- **Justification** : une requête GET qui modifie une donnée peut être déclenchée à l'insu de la personne par une image ou un lien piégé, et le cookie SameSite=Lax ne bloque pas ce cas. Le POST avec jeton l'empêche. La liste fermée et le retour limité aux pages du site évitent d'écrire une valeur inattendue en base et de renvoyer quelqu'un vers un autre site (redirection ouverte).
+- **Justification** : un lien cliqué ou une redirection depuis un autre site est une navigation de premier niveau : le cookie SameSite=Lax y est quand même envoyé (il n'est bloqué que pour une requête secondaire, comme une image chargée depuis un autre site), si bien qu'une requête GET qui modifie une donnée pourrait être déclenchée à l'insu de la personne, ce que le POST avec jeton empêche. La liste fermée et le retour limité aux pages du site évitent d'écrire une valeur inattendue en base et de renvoyer quelqu'un vers un autre site (redirection ouverte).
 - **Lien** : US03, C2, ENF-27, R1 §2 (formulaires : jeton CSRF sur chaque formulaire) et §6 (cookie SameSite=Lax), D-24, D-40.
 - **Auteur** : Woodkens
