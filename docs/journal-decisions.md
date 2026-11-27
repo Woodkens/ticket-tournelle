@@ -463,3 +463,5 @@ Binôme : William Matondo Ngongo · Woodkens Guervil. Une entrée par choix nota
 - **Justification** : une donnée venue d'une archive doit être lue comme une donnée, jamais exécutée comme du code. Faille corrigée avant toute restauration sur le serveur.
 - **Lien** : D-43, D-48, ENF-21, R1 §4.
 - **Auteur** : Woodkens
+
+> **Relecture avant push — 28/11/2026** : serveur de démonstration sur VM, scripts de production, restauration par flux et manifeste lu (D-46 à D-49) relus par William Matondo Ngongo et Woodkens Guervil avant le push (15 commits, `git log a67d345^..2e8f07d`).

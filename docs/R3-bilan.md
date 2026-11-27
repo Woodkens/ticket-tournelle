@@ -11,7 +11,7 @@
 
 - Dans le dépôt :
   - `docs/journal-decisions.md` (décisions D-01 à D-45) ;
-  - l'historique de `main` (80 commits) ;
+  - l'historique de `main` ;
   - `docs/recette/` : test IDOR, mise à jour de sécurité de novembre, test de restauration ;
   - les tests automatiques de `tests/`.
 - En ligne, hors du dépôt :
@@ -23,7 +23,7 @@
 
 - Objectifs : 21 user stories et 9 contraintes du MOA.
 - Atteints : 20 user stories sur 21 et 6 contraintes sur 9 (dont C4, atteinte sur le poste de développement).
-- Historique : 45 décisions consignées, 80 commits sur `main`.
+- Historique : 45 décisions consignées.
 - Contrôles : 278 tests automatiques au vert, `composer audit` sans avis, gitleaks sans fuite.
 
 Légende des statuts :
@@ -83,7 +83,7 @@ seulement la page.
 | C4 | Sécurité selon les bonnes pratiques, avec preuves | Atteint (poste de dev) | R4 : mesures M01 à M42, captures 1 à 35 en annexe ; `docs/recette/test-idor.md`, `mise-a-jour-securite-2026-11.md`, `test-restauration.md`. Les mesures P01 à P11 restent à prouver au lycée (§3) |
 | C5 | Comptes administrateurs nominatifs, distincts, TOTP, journalisés | Atteint | `DoubleAuthentificationTest`, `ConventionEmailAdminTest`, `JournalAdminTest` · `50ed5cc`, `82da15d` · D-15, D-19, D-21 |
 | C6 | Pilotage Trello | Atteint | Tableau Trello partagé avec le MOA, une carte par sprint de S1 à S10 |
-| C7 | Espace collaboratif et versioning | À attester | Le versioning est vérifiable : dépôt Git, 73 commits sur `main`, relecture croisée avant chaque push (README A.2, D-44). L'espace partagé des ressources est hors du dépôt |
+| C7 | Espace collaboratif et versioning | À attester | Le versioning est vérifiable : dépôt Git, historique de `main`, relecture croisée avant chaque push (README A.2, D-44). L'espace partagé des ressources est hors du dépôt |
 | C8 | Documentation utilisateur en trois versions | **Partiel** | « Documentation utilisateur » en trois parties (professeur, personnel et direction, administrateur) ; seule l'adresse du portail manque, elle sera connue à l'installation au lycée |
 | C9 | Cadre AP : binôme, jalons, questions au MOA, hypothèses | Atteint | Hypothèses H1 à H16 (CdC §10), dont les questions au MOA H8, H14, H15, H16 ; 44 décisions signées dans le journal ; une fusion par séance (`6e65302` S5, `54a9f38` S6, `991c6ff` S7, `79fdcd8` S8) |
 
