@@ -1,0 +1,27 @@
+# Ticket'Tournelle — réglages de la sauvegarde (ENF-18 à ENF-20, D-43).
+# Copié dans /etc/tickettournelle/sauvegarde.conf par : sudo deploy/commun/install-sauvegarde.sh
+# Ce fichier ne contient AUCUN secret : le mot de passe SQL est dans sauvegarde.cnf, et la clé de déchiffrement
+# n'est jamais sur le serveur.
+
+# Base à sauvegarder
+BASE=tickettournelle
+
+# Dossier des pièces jointes (même valeur que UPLOAD_DIR dans .env.local)
+DOSSIER_PIECES=/var/lib/tickettournelle/uploads
+
+# Destination SÉPARÉE du serveur (ENF-19) : en production, un disque ou un partage réseau monté à part
+# (voir docs/exploitation.md) ; sur le poste de développement, un autre dossier simule ce support.
+DESTINATION=/mnt/sauvegardes/tickettournelle
+
+# Clé PUBLIQUE age : le serveur peut chiffrer, jamais déchiffrer (la clé privée reste hors du serveur)
+CLE_PUBLIQUE=/etc/tickettournelle/sauvegarde.pub
+
+# Fichier d'accès du compte SQL tt_backup (lecture seule), créé par create-backup-account.sh
+ACCES_SQL=/etc/tickettournelle/sauvegarde.cnf
+
+# Nombre de jours gardés (ENF-20)
+RETENTION_JOURS=14
+
+# Sur le poste de développement SEULEMENT, la « destination séparée » est un autre dossier du même disque :
+# mettre oui pour l'accepter. Sur le serveur, laisser non : la sauvegarde refuse alors un dossier du même disque.
+MEME_DISQUE_ACCEPTE=non

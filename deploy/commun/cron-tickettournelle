@@ -1,0 +1,10 @@
+# Ticket'Tournelle — tâches planifiées. Installé dans /etc/cron.d/tickettournelle par install-sauvegarde.sh
+# (__USER__ et __PROJECT__ sont remplacés à l'installation).
+SHELL=/bin/bash
+PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+
+# Sauvegarde chiffrée de la base et des pièces jointes, chaque nuit à 2 h 30 (ENF-18, D-43)
+30 2 * * *    root      /usr/local/sbin/tickettournelle-sauvegarde >/dev/null
+
+# Clôture automatique des tickets « Résolu » sans réponse depuis 5 jours ouvrés, du lundi au vendredi à 7 h (CdC §3.1)
+0 7 * * 1-5   __USER__  php __PROJECT__/bin/console app:tickets:cloturer-resolus --no-interaction >/dev/null
