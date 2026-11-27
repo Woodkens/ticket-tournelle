@@ -155,7 +155,7 @@ Pourquoi MD5 et SHA1 seuls ne conviennent pas : ce sont des fonctions rapides, c
 
 ### 6.4 — Gestion des secrets
 
-- **Stockage** : mots de passe de base, clé secrète de l'application (APP\_SECRET) et identifiants SMTP sont dans `.env.local` sur le serveur, avec les droits 640 (root et le groupe du compte dédié de PHP-FPM, `tickettournelle`, D-43).
+- **Stockage** : mots de passe de base, clé secrète de l'application (APP\_SECRET) et identifiants SMTP sont dans `.env.local` sur le serveur, avec les droits 640 (root et le groupe du compte dédié de PHP-FPM, `tickettournelle`).
 - **Hors Git** : le `.env` committé ne contient que des valeurs factices ; `.env.local` est dans le `.gitignore` dès le premier commit.
 - **Contrôle** : scan des secrets (gitleaks) avant chaque push, et vérification de l'historique avant le rendu du dépôt.
 - **Séparation** : secrets de production différents de ceux de développement, et jamais transmis par Trello, e-mail ou l'espace collaboratif.
