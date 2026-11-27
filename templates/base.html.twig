@@ -6,7 +6,8 @@
         <title>{% block title %}{{ 'app.name'|trans }}{% endblock %}</title>
         {% block stylesheets %}{% endblock %}
         {% block javascripts %}
-            {% block importmap %}{{ importmap('app') }}{% endblock %}
+            {# Le jeton (nonce) autorise ces scripts malgré la CSP stricte (D-41) #}
+            {% block importmap %}{{ importmap('app', {nonce: csp_nonce()}) }}{% endblock %}
         {% endblock %}
     </head>
     <body class="d-flex flex-column min-vh-100">
