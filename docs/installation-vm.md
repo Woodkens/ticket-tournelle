@@ -814,11 +814,11 @@ lignes du journal doit être égal à celui du manifeste, et la ligne « Contrô
 Recopier le rapport dans `docs/recette/test-restauration.md`, en indiquant « sauvegarde de la VM, restaurée sur le
 poste de développement ».
 
-**[WSL]** Une fois le rapport recopié, supprimer la base de test et le dossier d'extraction (copies de test, pas des
-données de production), comme l'indique le script :
+**[WSL]** Une fois le rapport recopié, supprimer la base de test (copie de test, pas des données de production),
+avec la commande que le script affiche à la fin. La copie en clair de l'archive a déjà été effacée par le script :
 
 ```bash
-sudo mariadb -e 'DROP DATABASE tickettournelle_restauration' && sudo rm -rf /var/tmp/tickettournelle-restauration
+sudo mariadb -e 'DROP DATABASE IF EXISTS tickettournelle_restauration'
 ```
 
 ### P11 — Scénarios M03, M16, M17 et M26 rejoués en production (R1 §3)

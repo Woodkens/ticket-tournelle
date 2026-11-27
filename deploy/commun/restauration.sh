@@ -3,9 +3,14 @@
 # Usage : sudo deploy/commun/restauration.sh <archive.tar.age> <clé-privée-age> [base-cible]
 #   base cible par défaut : tickettournelle_restauration (son nom doit finir par « _restauration »)
 #
-# Le script ne touche JAMAIS la vraie base ni les vraies pièces jointes : il restaure dans une base à part et
-# dans /var/tmp/tickettournelle-restauration/, puis vérifie tout et affiche le rapport à recopier dans
-# docs/recette/test-restauration.md. Une vraie restauration après sinistre suit docs/exploitation.md.
+# Le script ne touche JAMAIS la vraie base ni les vraies pièces jointes : il restaure dans une base à part, vérifie
+# tout et affiche le rapport à recopier dans docs/recette/test-restauration.md. Une vraie restauration après sinistre
+# suit docs/exploitation.md §14.
+#
+# La copie en clair extraite de l'archive (/var/tmp/tickettournelle-restauration.XXXXXX) est TOUJOURS effacée par le
+# script à la fin, y compris en cas d'échec ou d'interruption (Ctrl+C), et les restes d'un test coupé brutalement
+# (coupure de courant) sont effacés au lancement suivant : elle ne peut plus rester sur le disque par oubli.
+# Seule la base de test reste, pour examen ; la commande qui la supprime est affichée à la fin.
 set -euo pipefail
 umask 077
 
@@ -21,8 +26,29 @@ DEBUT=$(date +%s)
 ok() { echo "  [OK]     $*"; }
 ko() { echo "  [ÉCHEC]  $*"; ECHECS=$((ECHECS + 1)); }
 ECHECS=0
-DOSSIER=/var/tmp/tickettournelle-restauration
-rm -rf "$DOSSIER" && mkdir -p "$DOSSIER"
+RACINE_EXTRACTION=/var/tmp
+# Restes d'un test coupé brutalement (coupure de courant, kill -9) : effacés avant de commencer
+for reste in "$RACINE_EXTRACTION"/tickettournelle-restauration "$RACINE_EXTRACTION"/tickettournelle-restauration.*; do
+    if [ -e "$reste" ]; then
+        rm -rf "$reste"
+        echo "  copie en clair laissée par un test précédent, effacée : $reste"
+    fi
+done
+DOSSIER=$(mktemp -d "$RACINE_EXTRACTION/tickettournelle-restauration.XXXXXX")
+BASE_CREEE=non
+# À la sortie, quelle qu'en soit la raison : la copie en clair est effacée, la commande de suppression de la base
+# de test est rappelée. Ctrl+C (INT), TERM et HUP passent aussi par là.
+nettoyer() {
+    rm -rf "$DOSSIER"
+    echo "Copie en clair de l'archive effacée : $DOSSIER"
+    if [ "$BASE_CREEE" = oui ]; then
+        echo "Base de test « $CIBLE » conservée pour examen. Une fois le rapport recopié, la supprimer :"
+        echo "  sudo mariadb -e 'DROP DATABASE IF EXISTS \`$CIBLE\`'"
+    fi
+}
+trap nettoyer EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM HUP
 
 echo "== 1. Intégrité du fichier chiffré"
 if [ -r "$ARCHIVE.sha256" ]; then
@@ -49,6 +75,8 @@ done
 ok "manifeste lu : ${tickets} tickets, ${utilisateurs} comptes, ${pieces_jointes} pièces jointes, ${journal_audit} lignes du journal"
 
 echo "== 3. Restauration dans la base vide « $CIBLE »"
+# Marquée AVANT la création : même interrompue à cet instant, la commande de suppression sera rappelée
+BASE_CREEE=oui
 mariadb -e "DROP DATABASE IF EXISTS \`$CIBLE\`; CREATE DATABASE \`$CIBLE\` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"
 mariadb "$CIBLE" < "$CONTENU/base.sql" && ok "base importée" || ko "import de la base"
 
@@ -80,6 +108,4 @@ echo "  Pièces jointes     : ${TROUVEES} / ${pieces_jointes}"
 echo "  Lignes du journal  : $(compter journal_audit) / ${journal_audit}"
 echo "  Contrôles en échec : ${ECHECS}"
 echo
-echo "La base « $CIBLE » et le dossier $DOSSIER peuvent être examinés, puis supprimés :"
-echo "  sudo mariadb -e 'DROP DATABASE \`$CIBLE\`' && sudo rm -rf $DOSSIER"
 [ "$ECHECS" -eq 0 ]
