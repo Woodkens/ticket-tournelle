@@ -226,20 +226,29 @@ compte de l'application, 640 :
 sudo install -o root -g tickettournelle -m 0640 /dev/null /var/www/ticket-tournelle/.env.local
 ```
 
-**[VM]** Ouvrir le fichier pour le remplir :
+**[VM]** Générer `APP_SECRET` directement dans le fichier, sans jamais l'afficher. Ce secret n'a besoin d'être connu
+de personne : il signe les jetons et les cookies de l'application. `printf` est une commande interne du shell, donc
+la valeur n'apparaît pas dans la liste des processus :
+
+```bash
+printf 'APP_SECRET=%s\n' "$(openssl rand -hex 32)" | sudo tee -a /var/www/ticket-tournelle/.env.local >/dev/null
+```
+
+**[VM]** Ouvrir le fichier pour écrire les neuf autres variables. La ligne `APP_SECRET` y est déjà : ne pas la
+modifier.
 
 ```bash
 sudo nano /var/www/ticket-tournelle/.env.local
 ```
 
-Les dix variables à écrire. Une valeur est donnée quand elle n'est pas secrète ; pour une valeur secrète, seule la
+Les dix variables du fichier. Une valeur est donnée quand elle n'est pas secrète ; pour une valeur secrète, seule la
 commande qui la génère sur la VM est indiquée :
 
 | Variable | Valeur | Secret |
 | --- | --- | --- |
 | `APP_ENV` | `prod` | non |
 | `APP_DEBUG` | `0` | non |
-| `APP_SECRET` | à générer : `openssl rand -hex 32` | **oui** |
+| `APP_SECRET` | déjà écrit par la commande ci-dessus (`openssl rand -hex 32`), jamais affiché | **oui** |
 | `DATABASE_URL` | la ligne affichée par `create-db.sh`, avec le mot de passe de `tt_app` | **oui** |
 | `TRUSTED_HOSTS` | `'^tickettournelle\.lan$'` (avec les apostrophes) | non |
 | `DEFAULT_URI` | `https://tickettournelle.lan` | non |
@@ -459,11 +468,25 @@ age-keygen -y ~/cle-sauvegarde-vm.txt > ~/sauvegarde-vm.pub
 Ranger la clé privée et `TOTP_ENCRYPTION_KEY` comme le prévoit `docs/exploitation.md` §12.1 : sur une clé USB
 dédiée et en copie papier, jamais dans Git, Trello ou un e-mail.
 
-**[WSL ou Windows]** Copier la clé publique sur la VM, depuis le terminal qui porte votre clé SSH. Elle n'est pas
-secrète :
+**[WSL]** Afficher la clé **publique** pour la copier (une seule ligne `age1…`). Elle n'est pas secrète : on peut la
+copier-coller sans risque, ce qui évite d'avoir la clé SSH dans WSL :
 
 ```bash
-scp ~/sauvegarde-vm.pub woodkens@192.168.221.10:
+cat ~/sauvegarde-vm.pub
+```
+
+**[VM]** Créer le fichier de la clé publique : lancer la commande, coller la ligne `age1…`, appuyer sur Entrée, puis
+sur Ctrl+D pour terminer :
+
+```bash
+cat > ~/sauvegarde-vm.pub
+```
+
+**[VM]** Vérifier que la ligne est identique à celle affichée dans WSL. `install-sauvegarde.sh` refusera de toute façon
+un fichier qui n'est pas une clé publique age, ou qui contient une clé privée :
+
+```bash
+cat ~/sauvegarde-vm.pub
 ```
 
 **[VM]** Installer la sauvegarde. Le script :
@@ -643,11 +666,12 @@ curl.exe -s -o NUL -w "%{http_code}" https://tickettournelle.lan/.env.local
 systemctl is-enabled unattended-upgrades
 ```
 
-**[VM]** Les deux réglages doivent valoir 1. Attendu : `APT::Periodic::Update-Package-Lists "1";` et
-`APT::Periodic::Unattended-Upgrade "1";` :
+**[VM]** Les deux réglages doivent valoir 1. `apt-config dump` affiche la configuration réellement appliquée par apt,
+quel que soit le fichier qui la contient (plus sûr que lire un seul fichier). Attendu :
+`APT::Periodic::Update-Package-Lists "1";` et `APT::Periodic::Unattended-Upgrade "1";` :
 
 ```bash
-cat /etc/apt/apt.conf.d/20auto-upgrades
+apt-config dump | grep -E '^APT::Periodic::(Update-Package-Lists|Unattended-Upgrade) '
 ```
 
 **[VM]** Faire un essai sans rien installer. Attendu : l'origine `Debian-Security` dans les sources autorisées, et
@@ -752,11 +776,24 @@ sudo install -o woodkens -g woodkens -m 0600 /srv/sauvegarde/tickettournelle/tic
 mkdir -p ~/restauration-vm
 ```
 
-**[WSL]** Copier l'archive et son empreinte depuis la VM. Si la clé SSH est sous Windows, lancer la même commande
-`scp` dans PowerShell, puis copier les deux fichiers dans `~/restauration-vm` :
+**[Windows]** Copier l'archive et son empreinte depuis la VM, dans le dossier Téléchargements. `scp` est lancé depuis
+PowerShell, là où se trouve votre clé SSH. Les apostrophes laissent la VM interpréter l'étoile :
+
+```powershell
+scp 'woodkens@192.168.221.10:tickettournelle-*.tar.age*' $env:USERPROFILE\Downloads\
+```
+
+**[WSL]** Copier les deux fichiers dans `~/restauration-vm`. Le disque C: de Windows est visible dans WSL sous
+`/mnt/c` ; remplacer `<nom-Windows>` par votre nom d'utilisateur Windows :
 
 ```bash
-scp 'woodkens@192.168.221.10:tickettournelle-*.tar.age*' ~/restauration-vm/
+cp /mnt/c/Users/<nom-Windows>/Downloads/tickettournelle-*.tar.age* ~/restauration-vm/
+```
+
+**[Windows]** Retirer la copie des Téléchargements (l'archive reste chiffrée, mais elle n'a rien à faire là) :
+
+```powershell
+Remove-Item $env:USERPROFILE\Downloads\tickettournelle-*.tar.age*
 ```
 
 **[VM]** Retirer la copie du dossier de `woodkens`. L'original reste sur le support de sauvegarde :
