@@ -416,3 +416,24 @@ Binôme : William Matondo Ngongo · Woodkens Guervil. Une entrée par choix nota
 - **Auteur** : Woodkens
 
 > **Relecture avant push — 27/11/2026** : bilan R3, langue du profil (US03) et D-45 relus par William Matondo Ngongo et Woodkens Guervil avant le push (6 commits, `git log 7680573..ea96b00`).
+
+### D-46 — Installation neuve : le MPD crée tout, les migrations sont seulement notées comme faites
+- **Date** : 27/11/2026
+- **Contexte** : en préparant l'installation de la VM, on a constaté que `docs/exploitation.md` §9 lançait `doctrine:migrations:migrate` juste après le MPD. Or le MPD contient déjà tout ce qu'ajoutent les trois migrations (`jeton_compte`, `totp_dernier_creneau`, `salle.actif`, `empreinte`…), donc la première aurait échoué sur une colonne déjà présente.
+- **Options étudiées** : créer une base vide puis rejouer les migrations ; retirer du MPD ce qu'ajoutent les migrations ; charger le MPD complet puis noter les migrations comme faites (`doctrine:migrations:version --add --all`).
+- **Choix** :
+  - Base neuve : le MPD complet est chargé, puis les migrations sont notées comme faites avec `tt_migrate`, sans être rejouées.
+  - Base déjà en service : `migrate`, comme avant.
+  - Le script `deploy/prod/create-db.sh` crée la base et les comptes. Il refuse une base qui contient déjà des tables. Les mots de passe sont générés par la personne qui installe et tapés en saisie cachée, jamais passés en argument. L'accès de `tt_migrate` est rangé chez root (`/root/.config/tickettournelle/migrate.env`, 600).
+- **Justification** : le MPD reste la source de vérité (D-06), et une base neuve n'a pas d'historique à rattraper : noter les migrations évite de les rejouer, et prépare les suivantes. Le script du README B.5 écrivait `.env.local` dans le dossier courant et `migrate.env` dans un dossier personnel ; ces deux emplacements sont adaptés au poste de développement, pas au serveur.
+- **Lien** : D-06, D-22, D-34, R1 §4 (moindre privilège), `docs/exploitation.md` §7 et §9, `docs/installation-vm.md`.
+- **Auteur** : Woodkens
+
+### D-47 — Test de restauration hors du serveur : la clé privée n'y va jamais
+- **Date** : 27/11/2026
+- **Contexte** : `restauration.sh` a besoin de la clé privée `age`, alors que D-43 la garde hors du serveur. La fiche de recette proposait de la brancher sur le serveur le temps du test, et une copie en mémoire vive (`/dev/shm`) avait été envisagée pour la VM.
+- **Options étudiées** : brancher la clé sur le serveur le temps du test ; la copier en mémoire vive (`/dev/shm`) puis l'effacer ; copier l'archive chiffrée sur le poste de l'administrateur et restaurer là-bas.
+- **Choix** : la clé privée ne va jamais sur le serveur, même en mémoire vive. L'archive `.tar.age` et son `.sha256` sont copiées du support de sauvegarde vers le PC (`scp`), et `restauration.sh` est lancé sur le poste de développement, vers `tickettournelle_restauration`, avec la clé qui reste sur ce poste.
+- **Justification** : c'est le scénario réel d'un sinistre (serveur perdu, restauration sur une autre machine), donc le test prouve ce qui servira vraiment. Un serveur compromis ne voit jamais la clé, si bien que ses sauvegardes restent illisibles pour l'attaquant, même pendant un test.
+- **Lien** : D-43, ENF-19, ENF-21, RR-01, `docs/exploitation.md` §12.4, `docs/recette/test-restauration.md`, `docs/installation-vm.md` (P10).
+- **Auteur** : Woodkens
