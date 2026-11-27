@@ -46,6 +46,8 @@ enum ActionAudit: string
     case PieceJointeAjoutee = 'ATTACHMENT_ADDED';
     /** Fichier refusé : extension, type, signature, taille, dimensions… (ENF-14, ENF-30). */
     case UploadRefuse = 'UPLOAD_REJECTED';
+    /** La Direction a exporté les indicateurs en CSV (US21) : les chiffres quittent l'application. */
+    case IndicateursExportes = 'INDICATORS_EXPORTED';
     /** Salles et équipements importés depuis la console. */
     case SallesImportees = 'ROOMS_IMPORTED';
 

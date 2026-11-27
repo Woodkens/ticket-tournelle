@@ -1,0 +1,141 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ 'indicators.title'|trans }} · {{ parent() }}{% endblock %}
+
+{% block body %}
+    {% set pct = 'indicators.percent' %}
+    <div class="d-flex flex-wrap align-items-end justify-content-between gap-3 mb-3">
+        <div>
+            <h1 class="h3 mb-0">{{ 'indicators.title'|trans }}</h1>
+            <p class="text-secondary mb-0" id="periode">{{ 'indicators.period'|trans({'%du%': du|date('d/m/Y'), '%au%': au|date('d/m/Y')}) }}</p>
+        </div>
+
+        {# Période : formulaire GET ; le serveur vérifie les dates et corrige une période invalide #}
+        <form method="get" action="{{ path('app_indicateurs') }}" class="d-flex flex-wrap align-items-end gap-2 tt-ecran-seulement" aria-label="{{ 'indicators.period_label'|trans }}">
+            <div>
+                <label for="du" class="form-label small mb-0">{{ 'indicators.from'|trans }}</label>
+                <input type="date" id="du" name="du" value="{{ du|date('Y-m-d') }}" class="form-control form-control-sm" required>
+            </div>
+            <div>
+                <label for="au" class="form-label small mb-0">{{ 'indicators.to'|trans }}</label>
+                <input type="date" id="au" name="au" value="{{ au|date('Y-m-d') }}" class="form-control form-control-sm" required>
+            </div>
+            <button type="submit" class="btn btn-outline-secondary btn-sm">{{ 'indicators.show'|trans }}</button>
+            {% if is_granted('INDICATEURS_EXPORTER') %}
+                <a class="btn btn-primary btn-sm" id="export-csv" href="{{ path('app_indicateurs_export', {du: du|date('Y-m-d'), au: au|date('Y-m-d')}) }}">{{ 'indicators.export'|trans }}</a>
+            {% endif %}
+        </form>
+    </div>
+
+    {# ---------------- 4 cartes chiffrées #}
+    <div class="row g-3 mb-3" id="cartes">
+        <div class="col-6 col-lg-3">
+            <div class="tt-panneau bg-white p-3 h-100" data-carte="declares">
+                <div class="fs-3 fw-semibold">{{ indicateurs.declares }}</div>
+                <div class="small text-secondary">{{ 'indicators.card.declared'|trans }}</div>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="tt-panneau bg-white p-3 h-100" data-carte="delai">
+                <div class="fs-3 fw-semibold">
+                    {% if indicateurs.delaiMoyenHeures is null %}
+                        —
+                    {% elseif indicateurs.delaiMoyenHeures < 48 %}
+                        {{ 'indicators.hours'|trans({'%n%': indicateurs.delaiMoyenHeures|number_format(1, ',', ' ')}) }}
+                    {% else %}
+                        {{ 'indicators.days'|trans({'%n%': (indicateurs.delaiMoyenHeures / 24)|number_format(1, ',', ' ')}) }}
+                    {% endif %}
+                </div>
+                <div class="small text-secondary">{{ 'indicators.card.resolution'|trans({'%n%': indicateurs.resolus}) }}</div>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="tt-panneau bg-white p-3 h-100" data-carte="delais">
+                <div class="fs-3 fw-semibold">{{ indicateurs.tauxDansLesDelais is null ? '—' : pct|trans({'%n%': indicateurs.tauxDansLesDelais|number_format(1, ',', ' ')}) }}</div>
+                <div class="small text-secondary">{{ 'indicators.card.on_time'|trans }}</div>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="tt-panneau bg-white p-3 h-100" data-carte="recurrence">
+                <div class="fs-3 fw-semibold">{{ indicateurs.tauxDeRecurrence is null ? '—' : pct|trans({'%n%': indicateurs.tauxDeRecurrence|number_format(1, ',', ' ')}) }}</div>
+                <div class="small text-secondary">{{ 'indicators.card.recurrence'|trans }}</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-3 mb-3">
+        {# ---------------- Volumes par catégorie : barres en CSS, sans bibliothèque #}
+        <div class="col-12 col-lg-6">
+            <section class="tt-panneau bg-white p-3 h-100" aria-labelledby="titre-categories">
+                <h2 class="h5" id="titre-categories">{{ 'indicators.by_category'|trans }}</h2>
+                {% if indicateurs.parCategorie is empty %}
+                    <p class="text-secondary mb-0">{{ 'indicators.no_ticket'|trans }}</p>
+                {% else %}
+                    <ul class="list-unstyled mb-0" id="volumes-categories">
+                        {% for id, nombre in indicateurs.parCategorie %}
+                            <li class="tt-barre-ligne" data-categorie="{{ id }}">
+                                <span class="tt-barre-libelle">{{ categories[id] ?? id }}</span>
+                                {# Largeur calculée par le serveur : un nombre entre 0 et 100, rien d'autre #}
+                                <span class="tt-barre" aria-hidden="true"><span class="tt-barre-{{ (nombre * 100 / max_categorie)|round(0, 'ceil') }}"></span></span>
+                                <span class="tt-barre-nombre">{{ nombre }}</span>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                {% endif %}
+            </section>
+        </div>
+
+        {# ---------------- Respect des délais par priorité #}
+        <div class="col-12 col-lg-6">
+            <section class="tt-panneau bg-white p-3 h-100" aria-labelledby="titre-priorites">
+                <h2 class="h5" id="titre-priorites">{{ 'indicators.by_priority'|trans }}</h2>
+                <div class="table-responsive">
+                    <table class="table table-sm align-middle mb-0" id="delais-priorites">
+                        <thead>
+                            <tr>
+                                <th scope="col">{{ 'ticket.col.priority'|trans }}</th>
+                                <th scope="col">{{ 'indicators.col.target'|trans }}</th>
+                                <th scope="col">{{ 'indicators.col.tickets'|trans }}</th>
+                                <th scope="col">{{ 'indicators.col.on_time'|trans }}</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for valeur, ligne in indicateurs.parPriorite %}
+                                <tr data-priorite="{{ valeur }}">
+                                    <td>{{ ('ticket.priority.' ~ valeur)|trans }}</td>
+                                    <td>{{ ('indicators.target.' ~ valeur)|trans }}</td>
+                                    <td>{{ ligne.tickets }}</td>
+                                    <td>
+                                        {% if ligne.taux is null %}
+                                            —
+                                        {% else %}
+                                            {% set couleur = ligne.taux >= 90 ? 'text-bg-success' : (ligne.taux >= 70 ? 'text-bg-warning' : 'text-bg-danger') %}
+                                            <span class="badge {{ couleur }}">{{ pct|trans({'%n%': ligne.taux|number_format(1, ',', ' ')}) }}</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </div>
+    </div>
+
+    {# ---------------- Volumes par mois #}
+    <section class="tt-panneau bg-white p-3 mb-3" aria-labelledby="titre-mois">
+        <h2 class="h5" id="titre-mois">{{ 'indicators.by_month'|trans }}</h2>
+        {% set max_mois = max([1] | merge(indicateurs.parMois)) %}
+        <ul class="list-unstyled mb-0" id="volumes-mois">
+            {% for mois, nombre in indicateurs.parMois %}
+                <li class="tt-barre-ligne" data-mois="{{ mois }}">
+                    <span class="tt-barre-libelle">{{ (mois ~ '-01')|date('m/Y') }}</span>
+                    <span class="tt-barre" aria-hidden="true"><span class="tt-barre-{{ (nombre * 100 / max_mois)|round(0, 'ceil') }}"></span></span>
+                    <span class="tt-barre-nombre">{{ nombre }}</span>
+                </li>
+            {% endfor %}
+        </ul>
+    </section>
+
+    <p class="small text-secondary" id="definitions">{{ 'indicators.definitions'|trans }}</p>
+{% endblock %}
