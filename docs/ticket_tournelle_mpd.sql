@@ -32,6 +32,7 @@ CREATE TABLE salle (
   id_salle   SMALLINT UNSIGNED NOT NULL AUTO_INCREMENT,
   nom        VARCHAR(50) NOT NULL,
   batiment   VARCHAR(50) NOT NULL,
+  actif      BOOLEAN     NOT NULL DEFAULT TRUE,   -- désactivation, jamais de suppression (US18, S8)
   PRIMARY KEY (id_salle),
   UNIQUE KEY uq_salle (batiment, nom)          -- pas deux fois la même salle dans un bâtiment
 ) ENGINE=InnoDB;
@@ -40,6 +41,7 @@ CREATE TABLE equipement (
   id_equipement  INT UNSIGNED NOT NULL AUTO_INCREMENT,
   type           VARCHAR(80)  NOT NULL,
   id_salle       SMALLINT UNSIGNED NOT NULL,   -- installé dans (1,1)
+  actif          BOOLEAN      NOT NULL DEFAULT TRUE,   -- désactivation, jamais de suppression (US18, S8)
   PRIMARY KEY (id_equipement),
   KEY idx_equipement_salle (id_salle),
   -- S7 : « ON UPDATE CASCADE » retiré (D-31). Un id_salle ne change jamais, et Doctrine ne sait pas
@@ -179,6 +181,7 @@ CREATE TABLE piece_jointe (
   type_mime    ENUM('image/jpeg','image/png') NOT NULL,     -- liste blanche (ENF-30)
   taille       INT UNSIGNED NOT NULL,
   chemin       VARCHAR(255) NOT NULL,                       -- nom aléatoire, hors racine web
+  empreinte    CHAR(64)     NOT NULL,                       -- SHA-256 du fichier enregistré : contrôle d'intégrité et test de restauration (S8)
   date_depot   DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   id_ticket    INT UNSIGNED NOT NULL,     -- contient (1,1)
   id_auteur    INT UNSIGNED NOT NULL,     -- dépose (1,1)

@@ -7,6 +7,7 @@ use Doctrine\ORM\Mapping as ORM;
 
 /**
  * Équipement installé dans une salle (vidéoprojecteur, imprimante…). Mapping aligné sur `equipement` (MPD).
+ * Jamais supprimé : désactivé (US18), il disparaît des formulaires mais reste sur les anciens tickets.
  */
 #[ORM\Entity]
 #[ORM\Table(name: 'equipement')]
@@ -24,6 +25,9 @@ class Equipement
     #[ORM\ManyToOne(targetEntity: Salle::class)]
     #[ORM\JoinColumn(name: 'id_salle', referencedColumnName: 'id_salle', nullable: false, onDelete: 'RESTRICT')]
     private Salle $salle;
+
+    #[ORM\Column(options: ['default' => true])]
+    private bool $actif = true;
 
     public function __construct(Salle $salle, string $type)
     {
@@ -44,5 +48,20 @@ class Equipement
     public function getSalle(): Salle
     {
         return $this->salle;
+    }
+
+    public function renommer(string $type): void
+    {
+        $this->type = trim($type);
+    }
+
+    public function isActif(): bool
+    {
+        return $this->actif;
+    }
+
+    public function setActif(bool $actif): void
+    {
+        $this->actif = $actif;
     }
 }
