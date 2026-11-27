@@ -42,8 +42,10 @@ CREATE TABLE equipement (
   id_salle       SMALLINT UNSIGNED NOT NULL,   -- installé dans (1,1)
   PRIMARY KEY (id_equipement),
   KEY idx_equipement_salle (id_salle),
+  -- S7 : « ON UPDATE CASCADE » retiré (D-31). Un id_salle ne change jamais, et Doctrine ne sait pas
+  -- décrire cette option : la retirer permet de valider TOUT le schéma avec doctrine:schema:validate.
   CONSTRAINT fk_equipement_salle FOREIGN KEY (id_salle)
-    REFERENCES salle (id_salle) ON DELETE RESTRICT ON UPDATE CASCADE
+    REFERENCES salle (id_salle) ON DELETE RESTRICT
 ) ENGINE=InnoDB;
 
 -- ---------------------------------------------------------------------
@@ -192,6 +194,7 @@ CREATE TABLE piece_jointe (
 CREATE TABLE notification (
   id_notification  INT UNSIGNED NOT NULL AUTO_INCREMENT,
   canal            ENUM('email','in_app') NOT NULL,
+  evenement        ENUM('statut','critique','commentaire','affectation') NOT NULL,   -- ce qui s'est passé (S7, D-30)
   lue              BOOLEAN  NOT NULL DEFAULT FALSE,
   date_envoi       DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   id_destinataire  INT UNSIGNED NOT NULL,   -- reçoit (1,1)

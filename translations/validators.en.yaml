@@ -10,3 +10,5 @@ account:
     email_taken: "An account already exists with this e-mail address."
     admin_email_required: "An administrator account needs a dedicated address, separate from the user account (example: %exemple%)."
     admin_email_forbidden: "This address format is reserved for administrator accounts."
+ticket:
+    equipment_room: "This equipment is not in the selected room."

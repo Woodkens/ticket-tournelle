@@ -32,6 +32,19 @@
                                 {% endif %}
                             </span>
                         {% endif %}
+                        {% if app.user and is_granted('IS_AUTHENTICATED_FULLY') %}
+                            {# Cloche : nombre de notifications non lues du compte connecté (US05, US08) #}
+                            {% set non_lues = notifications_non_lues() %}
+                            <a class="tt-cloche position-relative" href="{{ path('app_notifications') }}"
+                               aria-label="{{ 'nav.notifications'|trans({'%nombre%': non_lues}) }}" title="{{ 'nav.notifications'|trans({'%nombre%': non_lues}) }}">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+                                    <path d="M8 16a2 2 0 0 0 2-2H6a2 2 0 0 0 2 2Zm.995-14.901a1 1 0 1 0-1.99 0A5.002 5.002 0 0 0 3 6c0 1.098-.5 6-2 7h14c-1.5-1-2-5.902-2-7 0-2.42-1.72-4.44-4.005-4.901Z"/>
+                                </svg>
+                                {% if non_lues > 0 %}
+                                    <span class="badge rounded-pill text-bg-danger tt-cloche-badge">{{ non_lues > 99 ? '99+' : non_lues }}</span>
+                                {% endif %}
+                            </a>
+                        {% endif %}
                     {% endblock %}
 
                     {# Sélecteur de langue : même page dans l'autre langue quand c'est possible, sinon l'accueil #}
@@ -69,7 +82,7 @@
             </nav>
         </header>
 
-        {% block sous_menu %}{% endblock %}
+        {% block sous_menu %}{{ include('_menu.html.twig') }}{% endblock %}
 
         <main class="container py-4 flex-grow-1">
             {# Messages de confirmation ou d'erreur après une action (toujours des clés de traduction) #}

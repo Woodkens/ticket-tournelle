@@ -39,6 +39,12 @@ enum ActionAudit: string
     case ReinitialisationDemandee = 'PASSWORD_RESET_REQUESTED';
     case ReinitialisationFaite = 'PASSWORD_RESET_DONE';
 
+    // ----- Tickets et référentiels (S7) -----
+    /** La priorité suggérée a été ajustée par un technicien ou un administrateur (CdC §4.2). */
+    case PrioriteTicketChangee = 'TICKET_PRIORITY_CHANGED';
+    /** Salles et équipements importés depuis la console. */
+    case SallesImportees = 'ROOMS_IMPORTED';
+
     // ----- Double authentification (S6) -----
     case TotpEnrole = 'TOTP_ENROLLED';
     case TotpReinitialise = 'TOTP_RESET';

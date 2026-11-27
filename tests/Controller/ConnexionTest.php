@@ -37,7 +37,7 @@ final class ConnexionTest extends FonctionnelTestCase
 
         $page = $this->seConnecter(self::EMAIL, $motDePasse);
         // « / » renvoie vers l'accueil dans la langue du profil
-        self::assertResponseRedirects('/fr');
+        self::assertResponseRedirects('/fr/tickets');
         $page = $this->client->followRedirect();
 
         self::assertResponseIsSuccessful();
@@ -241,6 +241,6 @@ final class ConnexionTest extends FonctionnelTestCase
 
         $this->seConnecter(self::EMAIL, $motDePasse);
 
-        self::assertResponseRedirects('/en');
+        self::assertResponseRedirects('/en/tickets');
     }
 }

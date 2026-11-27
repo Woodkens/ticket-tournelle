@@ -30,6 +30,16 @@ class UtilisateurRepository extends ServiceEntityRepository
         return $this->findOneBy(['email' => mb_strtolower(trim($email))]);
     }
 
+    /**
+     * Techniciens qui peuvent recevoir un ticket ou une alerte : actifs, et dont le compte est activé.
+     *
+     * @return list<Utilisateur>
+     */
+    public function techniciensActifs(): array
+    {
+        return $this->findBy(['role' => Role::Technicien, 'actif' => true, 'doitChangerMdp' => false], ['nom' => 'ASC', 'prenom' => 'ASC']);
+    }
+
     /** Nombre d'administrateurs actifs, sans compter le compte donné (règle « au moins un admin actif »). */
     public function compterAdminsActifsSauf(Utilisateur $compte): int
     {

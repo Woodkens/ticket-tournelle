@@ -34,7 +34,12 @@ trait BaseDeTestTrait
             self::fail(sprintf('Les tests doivent tourner sur une base « _test », pas sur « %s ».', $base));
         }
 
-        foreach (['code_secours', 'jeton_compte', 'journal_audit', 'utilisateur'] as $table) {
+        // Ordre imposé par les clés étrangères. Les catégories (données initiales du MPD) sont conservées.
+        $tables = [
+            'notification', 'commentaire', 'historique_statut', 'ticket', 'equipement', 'salle',
+            'code_secours', 'jeton_compte', 'journal_audit', 'utilisateur',
+        ];
+        foreach ($tables as $table) {
             $connexion->executeStatement('DELETE FROM '.$table);
         }
         static::getContainer()->get('cache.rate_limiter')->clear();

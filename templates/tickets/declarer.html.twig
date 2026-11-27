@@ -1,0 +1,39 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ 'ticket.declare.title'|trans }} · {{ parent() }}{% endblock %}
+
+{% block body %}
+    <div class="tt-carte tt-carte-large mx-auto bg-white p-4">
+        <h1 class="h4 mb-4">{{ 'ticket.declare.title'|trans }}</h1>
+
+        {{ form_start(formulaire, {attr: {id: 'formulaire-ticket'}}) }}
+            {{ form_errors(formulaire) }}
+            {{ form_row(formulaire.titre) }}
+            {{ form_row(formulaire.description) }}
+            {{ form_row(formulaire.salle) }}
+            {{ form_row(formulaire.categorie) }}
+            {{ form_row(formulaire.equipement) }}
+
+            {# Encadré « Pour fixer la priorité » (CdC §4.2). La matrice est remise au script par un attribut
+               data- ; la priorité réellement enregistrée est recalculée par le serveur à l'envoi. #}
+            <div class="tt-encadre p-3 mb-3" id="bloc-priorite" data-matrice="{{ matrice_priorite()|json_encode }}">
+                <h2 class="h6">{{ 'ticket.declare.priority_box'|trans }}</h2>
+                {{ form_row(formulaire.impact) }}
+                {{ form_row(formulaire.urgence) }}
+                <p class="mb-0">
+                    {{ 'ticket.declare.suggested'|trans }}
+                    <span class="badge text-bg-light border" id="priorite-suggeree"
+                          data-libelles="{{ {critique: 'ticket.priority.critique'|trans, haute: 'ticket.priority.haute'|trans, moyenne: 'ticket.priority.moyenne'|trans, basse: 'ticket.priority.basse'|trans}|json_encode }}"
+                          data-classes="{{ {critique: 'text-bg-danger', haute: 'tt-badge-haute', moyenne: 'text-bg-primary', basse: 'text-bg-secondary'}|json_encode }}">
+                        {{- 'ticket.declare.suggested_none'|trans -}}
+                    </span>
+                </p>
+            </div>
+
+            <div class="d-flex align-items-center gap-3">
+                <button type="submit" class="btn btn-primary">{{ 'ticket.declare.submit'|trans }}</button>
+                <a href="{{ path('app_tickets_mes') }}">{{ 'admin.cancel'|trans }}</a>
+            </div>
+        {{ form_end(formulaire) }}
+    </div>
+{% endblock %}

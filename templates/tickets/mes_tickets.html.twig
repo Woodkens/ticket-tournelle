@@ -1,0 +1,73 @@
+{% extends 'base.html.twig' %}
+{% import 'tickets/_badges.html.twig' as badges %}
+
+{% block title %}{{ 'ticket.mine.title'|trans }} · {{ parent() }}{% endblock %}
+
+{% block body %}
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+        <h1 class="h3 mb-0">{{ 'ticket.mine.title'|trans }}</h1>
+        <a class="btn btn-primary" href="{{ path('app_ticket_declarer') }}">{{ 'ticket.mine.declare'|trans }}</a>
+    </div>
+
+    <ul class="nav nav-pills mb-3" aria-label="{{ 'ticket.mine.filters'|trans }}">
+        {% for valeur in filtres %}
+            <li class="nav-item">
+                <a class="nav-link{{ filtre == valeur ? ' active' }}" href="{{ path('app_tickets_mes', {filtre: valeur}) }}"
+                   {% if filtre == valeur %}aria-current="true"{% endif %}>{{ ('ticket.mine.filter.' ~ valeur)|trans }}</a>
+            </li>
+        {% endfor %}
+    </ul>
+
+    <div class="tt-panneau bg-white p-3">
+        {% if tickets is empty and filtre == 'tous' %}
+            <div class="text-center py-4">
+                <p class="text-secondary">{{ 'ticket.mine.empty'|trans }}</p>
+                <a class="btn btn-primary" href="{{ path('app_ticket_declarer') }}">{{ 'ticket.mine.declare'|trans }}</a>
+            </div>
+        {% else %}
+            <div class="table-responsive">
+                <table class="table align-middle mb-0">
+                    <caption class="visually-hidden">{{ 'ticket.mine.title'|trans }}</caption>
+                    <thead>
+                        <tr>
+                            <th scope="col">{{ 'ticket.col.number'|trans }}</th>
+                            <th scope="col">{{ 'ticket.col.title'|trans }}</th>
+                            <th scope="col">{{ 'ticket.col.room'|trans }}</th>
+                            <th scope="col">{{ 'ticket.col.status'|trans }}</th>
+                            <th scope="col">{{ 'ticket.col.priority'|trans }}</th>
+                            <th scope="col">{{ 'ticket.col.updated'|trans }}</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for ticket in tickets %}
+                            <tr data-ticket="{{ ticket.id }}">
+                                <td>#{{ ticket.id }}</td>
+                                {# Titre saisi par un utilisateur : échappé par Twig, comme toute donnée affichée #}
+                                <td><a href="{{ path('app_ticket_voir', {id: ticket.id}) }}">{{ ticket.titre }}</a></td>
+                                <td>{{ ticket.salle.batiment }} · {{ ticket.salle.nom }}</td>
+                                <td>
+                                    {{ badges.statut(ticket.statut) }}
+                                    {% if ticket.statut.value == 'resolu' %}
+                                        <span class="badge text-bg-warning">{{ 'ticket.mine.to_confirm'|trans }}</span>
+                                    {% endif %}
+                                </td>
+                                <td>{{ badges.priorite(ticket.priorite) }}</td>
+                                <td class="text-nowrap">{{ (mises_a_jour[ticket.id] ?? ticket.dateCreation)|date('d/m/Y H:i') }}</td>
+                            </tr>
+                        {% else %}
+                            <tr><td colspan="6" class="text-center text-secondary py-4">{{ 'ticket.mine.none_in_filter'|trans }}</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            {% if pages > 1 %}
+                <nav class="d-flex justify-content-between align-items-center mt-3" aria-label="{{ 'admin.accounts.pagination'|trans }}">
+                    <a class="btn btn-sm btn-outline-secondary{{ page <= 1 ? ' disabled' }}" href="{{ path('app_tickets_mes', {filtre: filtre, page: page - 1}) }}">{{ 'admin.accounts.previous'|trans }}</a>
+                    <span class="small text-secondary">{{ page }} / {{ pages }}</span>
+                    <a class="btn btn-sm btn-outline-secondary{{ page >= pages ? ' disabled' }}" href="{{ path('app_tickets_mes', {filtre: filtre, page: page + 1}) }}">{{ 'admin.accounts.next'|trans }}</a>
+                </nav>
+            {% endif %}
+        {% endif %}
+    </div>
+{% endblock %}

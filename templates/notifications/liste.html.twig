@@ -1,0 +1,45 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ 'notification.title'|trans }} · {{ parent() }}{% endblock %}
+
+{% block body %}
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+        <h1 class="h3 mb-0">{{ 'notification.title'|trans }}</h1>
+        {% if notifications|filter(n => not n.lue)|length > 0 %}
+            <form method="post" action="{{ path('app_notifications_tout_lire') }}" class="m-0">
+                <input type="hidden" name="_csrf_token" value="{{ csrf_token('notifications-tout-lire') }}">
+                <button type="submit" class="btn btn-outline-secondary btn-sm">{{ 'notification.mark_all'|trans }}</button>
+            </form>
+        {% endif %}
+    </div>
+
+    <div class="tt-panneau bg-white p-3">
+        <ul class="list-group list-group-flush" id="notifications">
+            {% for notification in notifications %}
+                <li class="list-group-item d-flex flex-wrap align-items-center justify-content-between gap-2{{ notification.lue ? '' : ' fw-semibold' }}"
+                    data-notification="{{ notification.id }}">
+                    <span>
+                        {% if not notification.lue %}<span class="badge text-bg-danger me-1">{{ 'notification.unread'|trans }}</span>{% endif %}
+                        {# La notification ne contient aucun texte du ticket : seulement son numéro et son statut actuel #}
+                        {% if notification.ticket %}
+                            {{ ('notification.event.' ~ notification.evenement.value)|trans({
+                                '%numero%': notification.ticket.id,
+                                '%statut%': ('ticket.status.' ~ notification.ticket.statut.value)|trans,
+                            }) }}
+                        {% else %}
+                            {{ 'notification.no_ticket'|trans }}
+                        {% endif %}
+                        <span class="small text-secondary fw-normal">· {{ notification.dateEnvoi|date('d/m/Y H:i') }}</span>
+                    </span>
+                    {# Ouvrir = POST avec jeton CSRF : la notification est marquée comme lue par son destinataire seulement #}
+                    <form method="post" action="{{ path('app_notification_ouvrir', {id: notification.id}) }}" class="m-0">
+                        <input type="hidden" name="_csrf_token" value="{{ csrf_token('notification-' ~ notification.id) }}">
+                        <button type="submit" class="btn btn-sm btn-outline-primary">{{ 'notification.open'|trans }}</button>
+                    </form>
+                </li>
+            {% else %}
+                <li class="list-group-item text-center text-secondary py-4">{{ 'notification.empty'|trans }}</li>
+            {% endfor %}
+        </ul>
+    </div>
+{% endblock %}

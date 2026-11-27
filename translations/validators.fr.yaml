@@ -10,3 +10,5 @@ account:
     email_taken: "Un compte existe déjà avec cette adresse e-mail."
     admin_email_required: "Un compte administrateur doit avoir une adresse dédiée, distincte du compte utilisateur (exemple : %exemple%)."
     admin_email_forbidden: "Cette forme d'adresse est réservée aux comptes administrateurs."
+ticket:
+    equipment_room: "Cet équipement ne se trouve pas dans la salle choisie."

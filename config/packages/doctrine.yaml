@@ -14,10 +14,15 @@ doctrine:
         options:
             1002: "SET time_zone = '+00:00'"
 
-        # Doctrine ne compare que les tables déjà décrites par une entité (D-06).
-        # Liste à compléter à chaque séance, jusqu'à couvrir les 10 tables du MPD.
-        # Sans ce filtre, doctrine:schema:validate proposerait de SUPPRIMER les tables sans entité.
-        schema_filter: '~^(utilisateur|journal_audit|jeton_compte|code_secours)$~'
+        # Doctrine ne regarde que les tables listées ici (D-06, D-34) :
+        #  - les tables du MPD déjà décrites par une entité (il ne manque que piece_jointe, prévue en S8) ;
+        #    sans ce filtre, doctrine:schema:validate proposerait de SUPPRIMER la table sans entité ;
+        #  - doctrine_migration_versions, le carnet où Doctrine note les migrations déjà passées.
+        #    Si elle manque dans cette liste, Doctrine ne la voit plus, croit qu'aucune migration n'a été
+        #    jouée et tente de la recréer : « Table already exists ». Le bundle de migrations la cache
+        #    lui-même à doctrine:schema:validate, elle ne fausse donc pas la comparaison avec le MPD.
+        # Vérifié par tests/Architecture/FiltreDeSchemaTest.php.
+        schema_filter: '~^(doctrine_migration_versions|utilisateur|journal_audit|jeton_compte|code_secours|categorie|salle|equipement|ticket|commentaire|historique_statut|notification)$~'
     orm:
         validate_xml_mapping: true
         naming_strategy: doctrine.orm.naming_strategy.underscore

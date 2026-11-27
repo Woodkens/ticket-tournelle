@@ -235,3 +235,75 @@ Binôme : William Matondo Ngongo · Woodkens Guervil. Une entrée par choix nota
 - **Justification** : l'UTC n'a pas de changement d'heure, donc une durée (72 h, 30 min, 15 min d'inactivité) se calcule toujours juste et le journal d'audit n'a jamais d'heure en double à la fin d'octobre. Seul l'affichage dépend du lieu, et il est réglé à un seul endroit.
 - **Lien** : ENF-04, ENF-08, ENF-15, D-20, MPD (`journal_audit.date_action`).
 - **Auteur** : binôme
+
+### D-27 — Contrôle d'accès aux tickets : un TicketVoter appelé sur chaque route
+- **Date** : 16/11/2026
+- **Contexte** : les numéros de ticket sont séquentiels ; si l'application vérifie seulement que la personne est connectée, il suffit de changer le numéro dans l'adresse pour lire ou modifier le ticket d'un collègue (IDOR).
+- **Options étudiées** : cacher les liens et les boutons interdits ; filtrer dans chaque contrôleur avec des conditions écrites à la main ; un Voter Symfony appelé au début de chaque route qui reçoit un numéro de ticket.
+- **Choix** : `TicketVoter`, qui pose chaque question à la classe `ReglesTickets` (la matrice du CdC §2.1 écrite une seule fois) ; refus = erreur 403 et ligne `ACCESS_DENIED` avec le ticket visé ; un test échoue si une nouvelle route n'est pas couverte par le test IDOR.
+- **Justification** : cacher un bouton n'empêche pas d'écrire la requête à la main, donc la vérification doit être côté serveur et au même endroit pour toutes les routes. On répond 403 et non 404 : les numéros se devinent de toute façon, et un refus journalisé permet de repérer celui qui essaie.
+- **Lien** : R1 §3.2 (IDOR), CdC V1.2 §2.1, ENF-14, C4, `docs/recette/test-idor.md`.
+- **Auteur** : William
+
+### D-28 — Cycle de vie : une table de transitions écrite en PHP
+- **Date** : 16/11/2026
+- **Contexte** : le CdC §3.1 décrit 8 statuts et qui peut passer de l'un à l'autre ; il faut que l'application refuse toute autre transition.
+- **Options étudiées** : composant `symfony/workflow` ; une classe PHP qui recopie la table du CdC ; des conditions dispersées dans les contrôleurs.
+- **Choix** : la classe `ReglesTickets` donne, pour un compte et un ticket, la liste des statuts possibles ; seul le technicien assigné ou un administrateur change le statut, un administrateur n'est jamais responsable, et « Prendre » se fait en un clic sans justification alors que tout autre changement en exige une.
+- **Justification** : la table tient en une page, se lit en face du CdC et se défend ligne par ligne à l'oral, sans nouvelle dépendance à expliquer. Un test parcourt les 8 statuts et vérifie, rôle par rôle, ce qui est permis et ce qui ne l'est pas.
+- **Lien** : CdC V1.2 §3 et §3.1 (table ajoutée), US13 à US16, C5, D-05.
+- **Auteur** : William
+
+### D-29 — Un seul responsable : le ticket est verrouillé pendant chaque transition
+- **Date** : 16/11/2026
+- **Contexte** : deux techniciens peuvent cliquer « Prendre » sur le même ticket au même instant, ou agir sur une page affichée avant qu'un collègue ne change le statut.
+- **Options étudiées** : faire confiance à l'état lu à l'affichage ; numéro de version sur le ticket (verrou optimiste, une colonne de plus) ; verrouiller la ligne en base le temps de la transition.
+- **Choix** : chaque transition ouvre une transaction, verrouille le ticket (`SELECT … FOR UPDATE`), relit son état, revérifie la règle, puis écrit le ticket et la ligne d'`historique_statut` ensemble ; si la règle n'est plus respectée, rien n'est écrit.
+- **Justification** : le second technicien attend la fin du premier, relit le ticket, constate qu'il n'est plus libre et reçoit un refus : il n'y a jamais deux responsables ni d'historique incohérent. Le verrou ne demande aucune colonne supplémentaire et ne dure que quelques millisecondes.
+- **Lien** : CdC V1.2 §3.1 (« un seul technicien responsable à la fois »), US15, ENF-16.
+- **Auteur** : William
+
+### D-30 — Notifications : colonne `evenement` et e-mails minimaux
+- **Date** : 16/11/2026
+- **Contexte** : la table `notification` ne disait pas ce qui s'était passé, et un e-mail de suivi sort de l'application.
+- **Options étudiées** : cloche affichant seulement « Ticket n° … » ; colonne de texte libre ; colonne `evenement` à valeurs fixes ; e-mail détaillé ou e-mail minimal.
+- **Choix** : colonne `notification.evenement` (statut, critique, commentaire, affectation) ; e-mail au déclarant à chaque changement de statut, alerte aux techniciens pour un ticket critique ; les e-mails ne contiennent que le numéro, le statut et un lien ; la cloche ne signale jamais sa propre action.
+- **Justification** : un e-mail peut être transféré ou lu sur un poste partagé, donc il ne contient aucun détail du ticket et renvoie vers l'application, où le contrôle d'accès s'applique. La cloche fonctionne même si le relais SMTP est en panne.
+- **Lien** : US05, US08, CdC V1.2 §3.1, R1 §2 (notifications e-mail), H6, R-07, MPD (table notification).
+- **Auteur** : Woodkens
+
+### D-31 — Référentiels : import des salles en console, clé étrangère d'`equipement` retouchée
+- **Date** : 16/11/2026
+- **Contexte** : un ticket a besoin d'une salle, la base n'en contenait aucune, et la table `salle` n'a pas de colonne pour désactiver une salle.
+- **Options étudiées** : écran d'administration « Catégories et salles » complet (US18) dès la S7 ; commande d'import depuis un fichier CSV.
+- **Choix** : commande `app:import-salles` (bâtiment ; salle ; équipement facultatif), relançable sans doublon, avec un fichier d'exemple ; l'écran US18 est reporté en S8. `ON UPDATE CASCADE` est retiré de `fk_equipement_salle` dans le MPD et par migration.
+- **Justification** : la S7 porte déjà les tickets et le contrôle d'accès, et l'écran US18 demande sa propre migration et ses tests. Retirer `ON UPDATE CASCADE`, sans effet puisqu'un `id_salle` ne change jamais, permet à `doctrine:schema:validate` de couvrir tout le schéma.
+- **Lien** : US18, H10, D-06, D-16, MPD (tables salle et equipement).
+- **Auteur** : Woodkens
+
+### D-32 — Les droits « Les siens » appartiennent au déclarant, quel que soit son rôle (H15)
+- **Date** : 16/11/2026
+- **Contexte** : appliquée à la lettre, la matrice §2.1 laissait la Direction créer un ticket qu'elle ne pouvait ensuite ni relire ni confirmer, et un technicien ne pouvait pas annuler sa propre déclaration.
+- **Options étudiées** : appliquer la matrice colonne par colonne ; donner à tout déclarant les droits « Les siens » sur ses propres tickets.
+- **Choix** : le déclarant d'un ticket, quel que soit son rôle, le voit, le commente, l'annule tant qu'il est « Nouveau », le confirme ou le rouvre ; la Direction ne voit toujours pas les tickets des autres et le compte administrateur ne déclare toujours pas de ticket.
+- **Justification** : celui qui signale un problème doit pouvoir suivre sa demande et dire si elle est réglée, sinon la confirmation de résolution n'a pas de sens. C'est un écart d'interprétation de la matrice : il est noté en hypothèse H15, à faire valider par le MOA.
+- **Lien** : CdC V1.2 §2.1 et §10 (H15), US02, US13, US14. Écart signalé : CdC mis à jour.
+- **Auteur** : Woodkens
+
+### D-33 — Priorité calculée par le serveur, jours ouvrés du lundi au vendredi (H16)
+- **Date** : 16/11/2026
+- **Contexte** : la maquette montre la priorité suggérée pendant la saisie, et le CdC compte la clôture automatique et les délais en jours ouvrés.
+- **Options étudiées** : priorité calculée dans le navigateur et envoyée avec le formulaire ; priorité calculée par le serveur ; calendrier avec jours fériés et vacances scolaires, ou simple semaine de cinq jours.
+- **Choix** : le formulaire n'a pas de champ « priorité » : le serveur la calcule avec la matrice §4.2, et un petit script local affiche la même matrice pendant la saisie ; les jours ouvrés vont du lundi au vendredi, sans jours fériés.
+- **Justification** : une valeur venue du navigateur peut être modifiée, donc on ne la lit pas ; le script n'est qu'un confort d'affichage. Un calendrier des jours fériés et des vacances serait à tenir à jour chaque année : l'hypothèse H16 est à faire valider par le MOA.
+- **Lien** : CdC V1.2 §4.2, §3.1 et §10 (H5, H16), US01, US13, D-03, D-17.
+- **Auteur** : Woodkens
+
+### D-34 — La table des migrations doit rester visible dans le filtre de schéma
+- **Date** : 16/11/2026
+- **Contexte** : la migration S7 a échoué avec « Table 'doctrine_migration_versions' already exists ». Le filtre `schema_filter` (D-16) ne listait que les tables du MPD : Doctrine ne voyait plus son propre carnet des migrations, croyait qu'aucune n'avait été jouée et tentait de le recréer. La migration S6 était passée parce que la table n'existait pas encore.
+- **Options étudiées** : retirer le filtre ; lancer les migrations avec une configuration différente de celle de l'application ; ajouter la table des migrations au filtre.
+- **Choix** : `doctrine_migration_versions` est ajoutée à `schema_filter`, et le test `FiltreDeSchemaTest` vérifie que cette table et celle de chaque entité restent visibles ; avant de migrer, `doctrine:migrations:status` doit afficher les migrations déjà exécutées.
+- **Justification** : le filtre reste utile pour que la validation ne propose pas de supprimer une table sans entité, et le bundle de migrations cache lui-même son carnet pendant `doctrine:schema:validate`. L'échec s'est produit avant toute modification : aucune migration n'a été rejouée ni appliquée à moitié.
+- **Lien** : D-16, D-22, D-06, `config/packages/doctrine.yaml`.
+- **Auteur** : binôme

@@ -91,6 +91,8 @@ Chaque rôle n'a que les droits dont il a besoin (moindre privilège). Chaque li
 
 Une personne qui administre le site déclare ses propres incidents avec son compte utilisateur : le compte administrateur ne sert qu'à administrer (C5, voir section 7).
 
+**Précision de la S7 (hypothèse H15, à valider par le MOA)** : les droits notés « Les siens » dans la matrice appartiennent au **déclarant** du ticket, quel que soit son rôle. Un technicien ou un membre de la Direction qui déclare un incident peut donc voir son ticket, le commenter, l'annuler tant qu'il est « Nouveau », puis le confirmer ou le rouvrir. Rien d'autre ne change : la Direction ne voit pas les tickets des autres, et le compte administrateur ne déclare pas de ticket. Sans cette précision, la Direction pouvait créer un ticket sans jamais pouvoir le relire (D-32).
+
 ## 3. Cycle de vie d'un ticket
 
 Le traitement suit 8 statuts qui garantissent une traçabilité intégrale ; « Rouvert » n'est pas un statut mais un retour de « Résolu » vers « En cours ».
@@ -111,6 +113,24 @@ Le traitement suit 8 statuts qui garantissent une traçabilité intégrale ; « 
 | Annulé | Déclarant | Possible uniquement tant que le statut est « Nouveau » | Information aux techniciens |
 
 Chaque transition est enregistrée dans HISTORIQUE\_STATUT (ancien et nouveau statut, auteur, date, motif). C'est la base des indicateurs : le délai de résolution va de la création au passage à « Résolu », hors temps passé « En attente ». Un ticket « Clôturé » ne se rouvre pas : on crée un nouveau ticket.
+
+**Table des transitions appliquée par l'application (S7, D-28)** — tout ce qui n'y figure pas est refusé :
+
+| De | Vers | Qui | Obligatoire |
+| --- | --- | --- | --- |
+| (création) | Nouveau | déclarant | — |
+| Nouveau | Assigné | technicien qui prend le ticket (un clic) | — |
+| Nouveau | Assigné | administrateur, qui l'affecte à un technicien | justification |
+| Nouveau, Assigné | Rejeté | technicien (assigné, s'il y en a un) ou administrateur | motif |
+| Nouveau | Annulé | déclarant | justification |
+| Assigné | En cours | technicien assigné ou administrateur | justification |
+| En cours | En attente | technicien assigné ou administrateur | justification |
+| En attente | En cours | technicien assigné ou administrateur | justification |
+| En cours | Résolu | technicien assigné ou administrateur | solution |
+| Résolu | Clôturé | déclarant (confirme) ou système (5 jours ouvrés) | — |
+| Résolu | En cours | déclarant (rouvre) | justification |
+
+Seul le technicien assigné, ou un administrateur, change le statut. Un autre technicien doit d'abord reprendre le ticket (justification obligatoire) : la ligne d'historique garde alors le même statut et note le nouveau responsable. Un administrateur n'est jamais responsable d'un ticket. « Clôturé », « Rejeté » et « Annulé » sont définitifs : le ticket passe en lecture seule. Les jours ouvrés vont du lundi au vendredi (H16).
 
 ## 4. Catégories et priorités
 
@@ -192,7 +212,7 @@ Clé primaire en gras, clé étrangère précédée de #.
 - COMMENTAIRE (**id\_commentaire**, contenu, visibilite, date\_creation, #id\_ticket, #id\_auteur)
 - HISTORIQUE\_STATUT (**id\_histo**, ancien\_statut, nouveau\_statut, date\_changement, motif, #id\_ticket, #id\_auteur (null))
 - PIECE\_JOINTE (**id\_piece**, nom\_fichier, type\_mime, taille, chemin, date\_depot, #id\_ticket, #id\_auteur)
-- NOTIFICATION (**id\_notification**, canal, lue, date\_envoi, #id\_destinataire, #id\_ticket (null))
+- NOTIFICATION (**id\_notification**, canal, evenement, lue, date\_envoi, #id\_destinataire, #id\_ticket (null))
 - JOURNAL\_AUDIT (**id\_log**, date\_action, action, ip, cible\_type, cible\_id, detail, #id\_acteur (null))
 
 Points de sécurité portés par le modèle : `mot_de_passe_hash` en Argon2id, jamais le mot de passe ; `totp_secret` chiffré ; `chemin` pointe vers un nom de fichier aléatoire stocké hors de la racine web. Le MPD (types, contraintes, index), produit en S4 et complété en S6, est dans docs/ticket_tournelle_mpd.sql.
@@ -298,6 +318,8 @@ Les questions de la V1.1 ont été posées au MOA en séance. Pour chaque point 
 | H12 | Recette | En S9, avec le binôme et les évaluateurs comme utilisateurs tests | §8 |
 | H13 | Incidents « Infrastructures » | Déclarés dans Ticket'Tournelle, puis traités ou transmis par les référents au service concerné | §4.1 |
 | H14 | Adresse des comptes administrateurs | Le compte administrateur d'une personne utilise une adresse dédiée par sous-adressage (`prenom.nom+admin@…`), qui arrive dans sa boîte habituelle ; à valider par le MOA. Si la messagerie du lycée ne l'accepte pas, un alias `adm-prenom.nom@…` est créé : la convention est un réglage de l'application (D-19) | §7.2, C5, H6 |
+| H15 | Droits du déclarant | Les droits « Les siens » de la matrice (voir, commenter, annuler, confirmer ou rouvrir) valent pour tout déclarant, quel que soit son rôle ; la Direction ne voit que ses propres tickets ; à valider par le MOA (D-32) | §2.1 |
+| H16 | Jours ouvrés | Du lundi au vendredi, sans jours fériés ni vacances scolaires, pour la clôture automatique après 5 jours et pour les délais cibles ; à valider par le MOA (D-33) | §3.1, §4.2, H5 |
 
 ## 11. Conformité aux contraintes du MOA
 

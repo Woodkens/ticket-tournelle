@@ -57,6 +57,9 @@ final class ComptesAdminTest extends FonctionnelTestCase
         // Une tentative d'injection SQL dans la recherche est traitée comme un simple texte
         self::assertCount(0, $this->client->request('GET', "/fr/admin/comptes?q=' OR 1=1 --")->filter('tbody tr[data-compte]'));
         self::assertResponseIsSuccessful();
+        // Des filtres qui ne sont pas des valeurs attendues sont ignorés : la page s'affiche avec tous les comptes
+        self::assertCount(4, $this->client->request('GET', '/fr/admin/comptes?page=abc&role[]=x&etat[]=y&q[]=z')->filter('tbody tr[data-compte]'));
+        self::assertResponseIsSuccessful();
     }
 
     public function testCreationDUnCompteAvecEmailDActivation(): void

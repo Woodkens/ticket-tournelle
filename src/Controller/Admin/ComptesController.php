@@ -2,6 +2,7 @@
 
 namespace App\Controller\Admin;
 
+use App\Controller\LectureDesFiltresTrait;
 use App\Entity\Utilisateur;
 use App\Enum\Langue;
 use App\Enum\Role;
@@ -31,6 +32,8 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 #[IsGranted(AccesAdminVoter::ACCES_ADMIN)]
 final class ComptesController extends AbstractController
 {
+    use LectureDesFiltresTrait;
+
     public function __construct(
         private readonly GestionComptes $comptes,
     ) {
@@ -40,15 +43,15 @@ final class ComptesController extends AbstractController
     public function liste(Request $request, UtilisateurRepository $utilisateurs): Response
     {
         // Filtres lus dans l'adresse ; une valeur inconnue est simplement ignorée
-        $recherche = mb_substr(trim($request->query->getString('q')), 0, 100);
-        $role = Role::tryFrom($request->query->getString('role'));
-        $etat = $request->query->getString('etat');
+        $recherche = $this->texte($request, 'q');
+        $role = Role::tryFrom($this->texte($request, 'role'));
+        $etat = $this->texte($request, 'etat');
         $actif = match ($etat) {
             'actif' => true,
             'desactive' => false,
             default => null,
         };
-        $page = max(1, $request->query->getInt('page', 1));
+        $page = $this->numeroDePage($request);
 
         $resultats = $utilisateurs->rechercher($recherche, $role, $actif, $page);
         $comptes = iterator_to_array($resultats);

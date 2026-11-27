@@ -317,10 +317,59 @@ php bin/console app:create-user prenom.nom+admin@exemple.fr Nom Prenom --role=RO
 - **Dates** (D-26) : tout est enregistré en temps universel (UTC) et affiché à l'heure de Paris. Dans une
   requête SQL faite à la main, les dates ont donc une heure de moins que la montre en hiver, deux en été.
 
-### C.6 Vérifications (à relancer après chaque modification)
+### C.6 Tickets (S7)
+
+**Mise en place sur un poste** (une fois, après avoir récupéré la branche) :
 
 ```bash
-php bin/phpunit                                    # connexion, 2FA, comptes, import, activation, pages d'erreur (B.7 requis)
+# 1. Migration S7 (compte tt_migrate) : colonne notification.evenement, clé étrangère d'equipement retouchée.
+#    Vérifier d'abord que Doctrine voit bien les migrations déjà passées : « Executed 1, New 1 » (D-34)
+(set -a; . ~/.config/tickettournelle/migrate.env; php bin/console doctrine:migrations:status)
+(set -a; . ~/.config/tickettournelle/migrate.env; php bin/console doctrine:migrations:migrate --no-interaction)
+# 2. Base de test recréée à partir du MPD mis à jour
+sudo deploy/dev/create-test-db.sh
+# 3. Des salles : un ticket se déclare dans une salle (fichier d'exemple factice, relançable sans doublon)
+php bin/console app:import-salles docs/exemples/import-salles-exemple.csv
+```
+
+La migration ne crée aucune table : les droits de `tt_app` ne changent pas (`grant-app.sh` n'est pas nécessaire).
+
+- **Déclarer** (`/fr/tickets/declarer`, US01) : titre, description, salle, catégorie, équipement facultatif et
+  deux questions. La **priorité est calculée par le serveur** avec la matrice du CdC §4.2
+  (`src/Ticket/MatricePriorite.php`) ; le script `assets/tickets.js` ne fait que l'afficher pendant la saisie (D-33).
+- **Listes** : « Mes tickets » (`/fr/tickets`, US02) ne lit que les tickets du compte connecté ; le tableau de
+  bord (`/fr/tickets/file`, US04) est réservé aux techniciens et aux administrateurs, trié par priorité puis
+  par ancienneté, avec filtres et recherche (titre, salle, n°).
+- **Contrôle d'accès** (D-27) : chaque route qui reçoit un numéro de ticket appelle le `TicketVoter`. Les
+  règles sont écrites une seule fois dans `src/Ticket/ReglesTickets.php` (matrice §2.1 et H15). Un refus donne
+  une erreur 403 et une ligne `ACCESS_DENIED` avec le ticket visé. Preuve et scénario manuel :
+  `docs/recette/test-idor.md`.
+- **Cycle de vie** (D-28, D-29) : 8 statuts, seules les transitions de la table du CdC §3.1 sont acceptées.
+  « Prendre » se fait en un clic ; tout autre changement exige une justification. Chaque transition verrouille
+  le ticket en base, revérifie la règle, puis écrit le ticket et la ligne d'`historique_statut` (ajout seul)
+  dans la même transaction.
+- **Commentaires** (US12, US17) : publics, ou internes pour les techniciens et les administrateurs. Un
+  commentaire interne n'est jamais lu en base pour un déclarant.
+- **Notifications** (D-30) : e-mail au déclarant à chaque changement de statut, alerte aux techniciens pour un
+  ticket critique, cloche avec le nombre de non lues. Les e-mails ne contiennent que le numéro, le statut et un
+  lien. En développement, ils se lisent dans le profiler (onglet E-mails de la requête POST).
+- **Clôture automatique** (CdC §3.1, D-03) : ticket « Résolu » sans réponse après 5 jours ouvrés, auteur NULL
+  dans l'historique. À lancer par cron sur le serveur, une fois par jour ouvré :
+
+```bash
+php bin/console app:tickets:cloturer-resolus --dry-run   # montre les tickets concernés sans rien modifier
+php bin/console app:tickets:cloturer-resolus
+# Sur le serveur (/etc/cron.d/tickettournelle) :
+# 0 7 * * 1-5  www-data  php /var/www/ticket-tournelle/bin/console app:tickets:cloturer-resolus --env=prod
+```
+
+- **Jours ouvrés** (H16) : du lundi au vendredi, sans jours fériés ni vacances scolaires.
+- **Schéma** : tout le MPD sauf `piece_jointe` (S8) est maintenant comparé par `doctrine:schema:validate`.
+
+### C.7 Vérifications (à relancer après chaque modification)
+
+```bash
+php bin/phpunit                                    # connexion, 2FA, comptes, tickets, IDOR, injections (B.7 requis)
 composer audit                                     # 0 vulnérabilité attendue (ENF-23)
 gitleaks detect --source . --redact --no-banner    # 0 fuite attendue (ENF-11)
 git check-ignore -v .env.local                     # doit afficher la règle du .gitignore

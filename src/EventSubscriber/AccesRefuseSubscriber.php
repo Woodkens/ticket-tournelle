@@ -45,6 +45,16 @@ final class AccesRefuseSubscriber implements EventSubscriberInterface
 
         // On note le nom de la route, pas l'adresse complète (elle pourrait contenir des données)
         $route = (string) $event->getRequest()->attributes->get('_route', 'inconnue');
-        $this->journal->tracer(ActionAudit::AccesRefuse, $compte, null, null, $route);
+
+        // Tentative sur le ticket ou la notification d'un autre (IDOR, R1 §3.2) : on note lequel était visé
+        $numero = $event->getRequest()->attributes->get('id');
+        $cible = match (true) {
+            !is_numeric($numero) => null,
+            str_starts_with($route, 'app_ticket_') => 'ticket',
+            str_starts_with($route, 'app_notification_') => 'notification',
+            default => null,
+        };
+
+        $this->journal->tracer(ActionAudit::AccesRefuse, $compte, $cible, null !== $cible ? (int) $numero : null, $route);
     }
 }
