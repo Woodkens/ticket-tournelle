@@ -52,7 +52,8 @@ final class TicketType extends AbstractType
                 'placeholder' => 'ticket.field.choose',
                 'choice_label' => 'nom',
                 'group_by' => 'batiment',
-                'query_builder' => static fn (EntityRepository $salles): QueryBuilder => $salles->createQueryBuilder('s')->orderBy('s.batiment')->addOrderBy('s.nom'),
+                // Seules les salles actives sont proposées (US18) ; une salle désactivée reste sur les anciens tickets
+                'query_builder' => static fn (EntityRepository $salles): QueryBuilder => $salles->createQueryBuilder('s')->andWhere('s.actif = true')->orderBy('s.batiment')->addOrderBy('s.nom'),
                 'constraints' => [new NotNull()],
             ])
             ->add('categorie', EntityType::class, [
@@ -74,7 +75,7 @@ final class TicketType extends AbstractType
                 'group_by' => static fn (Equipement $equipement): string => $equipement->getSalle()->getBatiment().' — '.$equipement->getSalle()->getNom(),
                 // data-salle : le script de la page ne montre que les équipements de la salle choisie
                 'choice_attr' => static fn (Equipement $equipement): array => ['data-salle' => (string) $equipement->getSalle()->getId()],
-                'query_builder' => static fn (EntityRepository $equipements): QueryBuilder => $equipements->createQueryBuilder('e')->join('e.salle', 's')->addSelect('s')->orderBy('s.batiment')->addOrderBy('s.nom')->addOrderBy('e.type'),
+                'query_builder' => static fn (EntityRepository $equipements): QueryBuilder => $equipements->createQueryBuilder('e')->join('e.salle', 's')->addSelect('s')->andWhere('e.actif = true AND s.actif = true')->orderBy('s.batiment')->addOrderBy('s.nom')->addOrderBy('e.type'),
             ])
             ->add('impact', EnumType::class, [
                 'class' => Impact::class,
@@ -90,6 +91,9 @@ final class TicketType extends AbstractType
                 'choice_label' => static fn (Urgence $urgence): string => 'ticket.urgency.'.$urgence->value,
                 'constraints' => [new NotNull()],
             ]);
+        // La photo facultative (US11) n'est PAS un champ de ce formulaire : c'est un simple champ HTML lu par le
+        // contrôleur, pour que TOUT fichier, même trop gros, passe par VerificationImage et que son refus soit
+        // journalisé. Le champ fichier de Symfony refuse lui-même les fichiers trop gros, sans rien journaliser (D-37).
     }
 
     public function configureOptions(OptionsResolver $resolver): void

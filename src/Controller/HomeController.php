@@ -4,6 +4,7 @@ namespace App\Controller;
 
 use App\Entity\Utilisateur;
 use App\Security\Voter\AccesAdminVoter;
+use App\Security\Voter\IndicateursVoter;
 use App\Security\Voter\TicketVoter;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\RedirectResponse;
@@ -34,6 +35,10 @@ final class HomeController extends AbstractController
         // Technicien : son tableau de bord. Autres déclarants : « Mes tickets ».
         if ($this->isGranted(TicketVoter::FILE)) {
             return $this->redirectToRoute('app_tickets_file', ['_locale' => $locale]);
+        }
+        // Direction : les indicateurs de pilotage (US07)
+        if ($this->isGranted(IndicateursVoter::EXPORTER)) {
+            return $this->redirectToRoute('app_indicateurs', ['_locale' => $locale]);
         }
         if ($this->isGranted(TicketVoter::DECLARER)) {
             return $this->redirectToRoute('app_tickets_mes', ['_locale' => $locale]);

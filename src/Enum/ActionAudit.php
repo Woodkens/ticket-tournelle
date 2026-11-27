@@ -42,6 +42,21 @@ enum ActionAudit: string
     // ----- Tickets et référentiels (S7) -----
     /** La priorité suggérée a été ajustée par un technicien ou un administrateur (CdC §4.2). */
     case PrioriteTicketChangee = 'TICKET_PRIORITY_CHANGED';
+    /** Photo ajoutée à un ticket, après contrôles et ré-encodage (US11). */
+    case PieceJointeAjoutee = 'ATTACHMENT_ADDED';
+    /** Fichier refusé : extension, type, signature, taille, dimensions… (ENF-14, ENF-30). */
+    case UploadRefuse = 'UPLOAD_REJECTED';
+    /** La Direction a exporté les indicateurs en CSV (US21) : les chiffres quittent l'application. */
+    case IndicateursExportes = 'INDICATORS_EXPORTED';
+    // ----- Référentiels et journal (S8, US18, US19) -----
+    case ReferentielCree = 'REFERENCE_CREATED';
+    case ReferentielModifie = 'REFERENCE_UPDATED';
+    case ReferentielDesactive = 'REFERENCE_DISABLED';
+    case ReferentielReactive = 'REFERENCE_ENABLED';
+    /** Un administrateur a consulté le journal d'audit (avec les filtres utilisés). */
+    case JournalConsulte = 'AUDIT_VIEWED';
+    /** Un administrateur a exporté le journal d'audit en CSV. */
+    case JournalExporte = 'AUDIT_EXPORTED';
     /** Salles et équipements importés depuis la console. */
     case SallesImportees = 'ROOMS_IMPORTED';
 

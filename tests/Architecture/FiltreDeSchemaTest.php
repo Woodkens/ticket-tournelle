@@ -52,10 +52,7 @@ final class FiltreDeSchemaTest extends KernelTestCase
     {
         self::bootKernel();
 
-        // piece_jointe existe dans le MPD mais n'a pas encore d'entité (S8) : la montrer à Doctrine ferait
-        // proposer sa SUPPRESSION par doctrine:schema:validate. Ce test devra changer quand l'entité existera.
-        self::assertFalse($this->estVisible('piece_jointe'));
-        // Le filtre est une liste fermée : une table quelconque n'est pas visible
+        // Le filtre est une liste fermée : une table qui n'est pas dans le MPD n'est pas visible
         self::assertFalse($this->estVisible('une_autre_table'));
         self::assertFalse($this->estVisible('utilisateur_copie'));
     }

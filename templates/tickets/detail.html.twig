@@ -39,6 +39,42 @@
                 <p class="mb-0" id="description">{{ ticket.description|nl2br }}</p>
             </section>
 
+            <section class="tt-panneau bg-white p-3 mb-4" aria-labelledby="titre-photos" id="photos">
+                <h2 class="h5" id="titre-photos">{{ 'attachment.title'|trans }} <span class="small text-secondary">({{ pieces|length }} / {{ max_pieces }})</span></h2>
+                {% if pieces is not empty %}
+                    <div class="d-flex flex-wrap gap-3 mb-3">
+                        {% for piece in pieces %}
+                            {# Toujours par le contrôleur, qui vérifie le droit de voir le ticket : jamais de lien vers le fichier #}
+                            {% set adresse = path('app_ticket_piece', {id: ticket.id, piece: piece.id}) %}
+                            <figure class="tt-photo m-0" data-piece="{{ piece.id }}">
+                                <a href="{{ adresse }}" target="_blank" rel="noopener">
+                                    <img src="{{ adresse }}" alt="{{ 'attachment.alt'|trans({'%nom%': piece.nomFichier}) }}" loading="lazy">
+                                </a>
+                                <figcaption class="small text-secondary">
+                                    {# Nom d'origine choisi par la personne : échappé par Twig #}
+                                    {{ piece.nomFichier }} · {{ (piece.taille / 1024)|round }} Ko · {{ piece.auteur.prenom }} {{ piece.auteur.nom }}
+                                </figcaption>
+                            </figure>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <p class="text-secondary">{{ 'attachment.none'|trans }}</p>
+                {% endif %}
+
+                {% if peut_joindre %}
+                    {# Envoi en POST, jeton CSRF propre au ticket ; tous les contrôles sont faits par le serveur #}
+                    <form method="post" action="{{ path('app_ticket_joindre', {id: ticket.id}) }}" enctype="multipart/form-data" id="formulaire-photo">
+                        <div class="mb-3">
+                            <label for="photo" class="form-label">{{ 'attachment.field'|trans }}</label>
+                            <input type="file" id="photo" name="photo" accept="image/jpeg,image/png" class="form-control" required aria-describedby="photo-aide">
+                            <div class="form-text" id="photo-aide">{{ 'attachment.help'|trans }}</div>
+                        </div>
+                        <input type="hidden" name="_csrf_token" value="{{ csrf_token('ticket-' ~ ticket.id) }}">
+                        <button type="submit" class="btn btn-outline-primary">{{ 'attachment.submit'|trans }}</button>
+                    </form>
+                {% endif %}
+            </section>
+
             <section class="tt-panneau bg-white p-3 mb-4" aria-labelledby="titre-historique">
                 <h2 class="h5" id="titre-historique">{{ 'ticket.detail.history'|trans }}</h2>
                 <ul class="list-unstyled mb-0" id="historique">

@@ -1,0 +1,65 @@
+{% extends 'admin/_layout.html.twig' %}
+
+{% block title %}{{ salle.batiment }} · {{ salle.nom }} · {{ parent() }}{% endblock %}
+
+{% block body %}
+    <nav aria-label="{{ 'ticket.detail.breadcrumb'|trans }}">
+        <ol class="breadcrumb small">
+            <li class="breadcrumb-item"><a href="{{ path('app_admin_referentiels') }}">{{ 'references.title'|trans }}</a></li>
+            <li class="breadcrumb-item active" aria-current="page">{{ salle.batiment }} · {{ salle.nom }}</li>
+        </ol>
+    </nav>
+    <h1 class="h3">{{ salle.batiment }} · {{ salle.nom }} {{ include('admin/referentiels/_badge_etat.html.twig', {actif: salle.actif}) }}</h1>
+    {% if not salle.actif %}
+        <div class="alert alert-warning" role="note">{{ 'references.room_disabled_note'|trans }}</div>
+    {% endif %}
+
+    <div class="row g-3">
+        <div class="col-12 col-lg-5">
+            <section class="tt-panneau bg-white p-3" aria-labelledby="titre-modifier-salle">
+                <h2 class="h5" id="titre-modifier-salle">{{ 'references.edit_room'|trans }}</h2>
+                {{ form_start(form_salle, {attr: {id: 'formulaire-modifier-salle'}}) }}
+                    {{ form_widget(form_salle) }}
+                    <button type="submit" class="btn btn-primary">{{ 'admin.edit.submit_generic'|trans }}</button>
+                {{ form_end(form_salle) }}
+            </section>
+        </div>
+        <div class="col-12 col-lg-7">
+            <section class="tt-panneau bg-white p-3" aria-labelledby="titre-equipements">
+                <h2 class="h5" id="titre-equipements">{{ 'references.equipments'|trans }}</h2>
+                <div class="table-responsive">
+                    <table class="table align-middle" id="equipements">
+                        <thead>
+                            <tr>
+                                <th scope="col">{{ 'references.field.equipment'|trans }}</th>
+                                <th scope="col">{{ 'admin.accounts.col.state'|trans }}</th>
+                                <th scope="col">{{ 'admin.accounts.col.actions'|trans }}</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for equipement in equipements %}
+                                <tr data-equipement="{{ equipement.id }}">
+                                    <td>{{ equipement.type }}</td>
+                                    <td>{{ include('admin/referentiels/_badge_etat.html.twig', {actif: equipement.actif}) }}</td>
+                                    <td>
+                                        <div class="d-flex flex-wrap gap-1">
+                                            <a class="btn btn-sm btn-outline-secondary" href="{{ path('app_admin_referentiel_equipement', {id: equipement.id}) }}">{{ 'admin.accounts.action.edit'|trans }}</a>
+                                            {{ include('admin/referentiels/_etat.html.twig', {type: 'equipement', element: equipement}) }}
+                                        </div>
+                                    </td>
+                                </tr>
+                            {% else %}
+                                <tr><td colspan="3" class="text-secondary">{{ 'references.no_equipment'|trans }}</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                <h3 class="h6">{{ 'references.add_equipment'|trans }}</h3>
+                {{ form_start(form_equipement, {attr: {id: 'formulaire-equipement'}}) }}
+                    {{ form_widget(form_equipement) }}
+                    <button type="submit" class="btn btn-primary">{{ 'references.add'|trans }}</button>
+                {{ form_end(form_equipement) }}
+            </section>
+        </div>
+    </div>
+{% endblock %}

@@ -6,13 +6,21 @@
     <div class="tt-carte tt-carte-large mx-auto bg-white p-4">
         <h1 class="h4 mb-4">{{ 'ticket.declare.title'|trans }}</h1>
 
-        {{ form_start(formulaire, {attr: {id: 'formulaire-ticket'}}) }}
+        {{ form_start(formulaire, {multipart: true, attr: {id: 'formulaire-ticket'}}) }}
             {{ form_errors(formulaire) }}
             {{ form_row(formulaire.titre) }}
             {{ form_row(formulaire.description) }}
             {{ form_row(formulaire.salle) }}
             {{ form_row(formulaire.categorie) }}
             {{ form_row(formulaire.equipement) }}
+            {# Photo facultative : champ HTML simple, contrôlé entièrement par le serveur (D-37) #}
+            <div class="mb-3">
+                <label for="photo" class="form-label">{{ 'attachment.field_optional'|trans }}</label>
+                <input type="file" id="photo" name="photo" accept="image/jpeg,image/png"
+                       class="form-control{{ erreur_photo ? ' is-invalid' }}" aria-describedby="photo-aide">
+                {% if erreur_photo %}<div class="invalid-feedback d-block">{{ erreur_photo|trans }}</div>{% endif %}
+                <div class="form-text" id="photo-aide">{{ 'attachment.help'|trans }}</div>
+            </div>
 
             {# Encadré « Pour fixer la priorité » (CdC §4.2). La matrice est remise au script par un attribut
                data- ; la priorité réellement enregistrée est recalculée par le serveur à l'envoi. #}

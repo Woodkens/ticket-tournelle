@@ -9,6 +9,11 @@
                         <a class="nav-link{{ route == 'app_tickets_file' ? ' active' }}" href="{{ path('app_tickets_file') }}">{{ 'nav.dashboard'|trans }}</a>
                     </li>
                 {% endif %}
+                {% if is_granted('INDICATEURS_VOIR') %}
+                    <li class="nav-item">
+                        <a class="nav-link{{ route starts with 'app_indicateurs' ? ' active' }}" href="{{ path('app_indicateurs') }}">{{ 'indicators.title'|trans }}</a>
+                    </li>
+                {% endif %}
                 {% if is_granted('TICKET_DECLARER') %}
                     <li class="nav-item">
                         <a class="nav-link{{ route == 'app_tickets_mes' ? ' active' }}" href="{{ path('app_tickets_mes') }}">{{ 'nav.my_tickets'|trans }}</a>
@@ -19,11 +24,14 @@
                 {% endif %}
                 {% if is_granted('ACCES_ADMIN') %}
                     <li class="nav-item">
-                        <a class="nav-link{{ route starts with 'app_admin' ? ' active' }}" href="{{ path('app_admin_comptes') }}">{{ 'admin.menu.accounts'|trans }}</a>
+                        <a class="nav-link{{ route starts with 'app_admin_compte' or route starts with 'app_admin_import' ? ' active' }}" href="{{ path('app_admin_comptes') }}">{{ 'admin.menu.accounts'|trans }}</a>
                     </li>
-                    {# Écrans des séances suivantes (US18, US19) : visibles mais inactifs #}
-                    <li class="nav-item"><span class="nav-link disabled" aria-disabled="true">{{ 'admin.menu.references'|trans }}</span></li>
-                    <li class="nav-item"><span class="nav-link disabled" aria-disabled="true">{{ 'admin.menu.audit'|trans }}</span></li>
+                    <li class="nav-item">
+                        <a class="nav-link{{ route starts with 'app_admin_referentiel' ? ' active' }}" href="{{ path('app_admin_referentiels') }}">{{ 'admin.menu.references'|trans }}</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link{{ route starts with 'app_admin_journal' ? ' active' }}" href="{{ path('app_admin_journal') }}">{{ 'admin.menu.audit'|trans }}</a>
+                    </li>
                 {% endif %}
             </ul>
         </nav>

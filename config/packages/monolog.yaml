@@ -11,10 +11,17 @@ when@dev:
                 path: "%kernel.logs_dir%/%kernel.environment%.log"
                 level: debug
                 channels: ["!event", "!audit"]
-            # En développement, le journal de sécurité est dans var/log/security.log
+            # En développement, le journal de sécurité est dans var/log/security.log (lecture facile)…
             audit:
                 type: stream
                 path: "%kernel.logs_dir%/security.log"
+                level: info
+                channels: ["audit"]
+            # … et part AUSSI vers syslog, comme en production, pour essayer la règle rsyslog sur le poste (D-42)
+            audit_syslog:
+                type: syslog
+                ident: tickettournelle
+                facility: local3
                 level: info
                 channels: ["audit"]
             console:
@@ -51,10 +58,14 @@ when@prod:
                 path: php://stderr
                 level: debug
                 formatter: monolog.formatter.json
-            # ENF-16 : fichier dédié, créé sur le serveur avec des droits restreints (root:adm)
+            # ENF-16, D-42 : l'application n'écrit PAS elle-même le fichier du journal de sécurité. Elle envoie
+            # chaque ligne à syslog ; c'est rsyslog, qui tourne sous root, qui l'écrit dans
+            # /var/log/tickettournelle/security.log (root:adm, 640). Le compte de PHP-FPM peut donc ajouter des
+            # lignes, mais ni modifier ni effacer les anciennes. Règle rsyslog : deploy/commun/rsyslog-tickettournelle.conf
             audit:
-                type: stream
-                path: /var/log/tickettournelle/security.log
+                type: syslog
+                ident: tickettournelle
+                facility: local3
                 level: info
                 channels: ["audit"]
             console:

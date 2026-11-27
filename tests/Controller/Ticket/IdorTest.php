@@ -37,6 +37,9 @@ final class IdorTest extends FonctionnelTestCase
     private const ROUTES = [
         'app_ticket_voir' => ['GET', '', null, []],
         'app_ticket_commenter' => ['POST', '/commenter', 'commentaire', ['contenu' => 'Je passe voir']],
+        'app_ticket_joindre' => ['POST', '/joindre', null, []],
+        // PIECE est remplacé par le numéro d'une vraie photo du ticket visé
+        'app_ticket_piece' => ['GET', '/pieces/PIECE', null, []],
         'app_ticket_prendre' => ['POST', '/prendre', null, []],
         'app_ticket_reprendre' => ['POST', '/reprendre', 'reprendre', ['justification' => 'Je reprends']],
         'app_ticket_affecter' => ['POST', '/affecter', 'affecter', ['technicien' => '1', 'justification' => 'À traiter']],
@@ -90,6 +93,7 @@ final class IdorTest extends FonctionnelTestCase
         foreach ($etats as $etat) {
             $ticket = $this->ticketAuStatut($etat, $this->a, $this->compte(self::TECH));
             $id = (int) $ticket->getId();
+            $this->creerPiece($ticket);
             $avant = $this->photo($id);
             $refusAvant = $this->nombreDeRefus();
 
@@ -158,6 +162,7 @@ final class IdorTest extends FonctionnelTestCase
     public function testLaDirectionNeVoitQueSesPropresTickets(): void
     {
         $ticketDeA = $this->declarerTicket($this->a);
+        $this->creerPiece($ticketDeA);
         $ticketDeLaDirection = $this->declarerTicket($this->compte(self::DIRECTION), 'Chauffage du bureau');
 
         $this->changerDeCompte(self::DIRECTION, $this->motDePasse);
@@ -248,6 +253,9 @@ final class IdorTest extends FonctionnelTestCase
      */
     private function envoyer(int $id, string $methode, string $suffixe, ?string $formulaire, array $donnees): void
     {
+        if (str_contains($suffixe, 'PIECE')) {
+            $suffixe = str_replace('PIECE', (string) $this->connexionSql()->fetchOne('SELECT MAX(id_piece) FROM piece_jointe WHERE id_ticket = ?', [$id]), $suffixe);
+        }
         $adresse = '/fr/tickets/'.$id.$suffixe;
         if ('GET' === $methode) {
             $this->client->request('GET', $adresse);
@@ -262,12 +270,13 @@ final class IdorTest extends FonctionnelTestCase
         $this->client->request('POST', $adresse, $corps);
     }
 
-    /** État complet du ticket : sa ligne, le nombre de commentaires et le nombre de lignes d'historique. */
+    /** État complet du ticket : sa ligne, ses commentaires, ses photos et ses lignes d'historique. */
     private function photo(int $id): array
     {
         return [
             $this->ticketEnBase($id),
             (int) $this->connexionSql()->fetchOne('SELECT COUNT(*) FROM commentaire WHERE id_ticket = ?', [$id]),
+            (int) $this->connexionSql()->fetchOne('SELECT COUNT(*) FROM piece_jointe WHERE id_ticket = ?', [$id]),
             \count($this->historiqueEnBase($id)),
         ];
     }

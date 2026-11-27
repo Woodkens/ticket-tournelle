@@ -311,7 +311,7 @@ Les questions de la V1.1 ont été posées au MOA en séance. Pour chaque point 
 | H5 | Délais de prise en charge | 2 h / 1 j / 3 j / 10 j selon la priorité, comptés en heures et jours ouvrés | §4.2 |
 | H6 | Envoi des e-mails | Relais SMTP de l'établissement ; à défaut, notifications dans l'application uniquement | §3.1, R-07 |
 | H7 | Serveur | Machine du lycée sous Debian 13, administrée par le binôme ; certificat auto-signé ou émis par une autorité interne ; sauvegarde sur un support séparé | §7, C3 |
-| H8 | Conservation des données (RGPD) | Journaux de sécurité conservés 6 mois (comme dans le R1) ; tickets clôturés conservés pour les statistiques, durée à fixer par la direction | R-04 |
+| H8 | Conservation des données (RGPD) | Journaux de sécurité conservés 6 mois (comme dans le R1) ; tickets clôturés conservés pour les statistiques, durée à fixer par la direction. **Question au MOA (S8)** : le fichier `security.log` tourne bien sur 6 mois, mais la table JOURNAL\_AUDIT n'est pas purgée (aucune suppression dans l'application) : durée à confirmer, risque résiduel noté pour le R5 (`docs/exploitation.md` §15) | R-04 |
 | H9 | Double authentification | Code TOTP par application d'authentification, obligatoire pour les administrateurs | §7.1 |
 | H10 | Référentiels | Liste initiale des salles, bâtiments et équipements saisie par l'administrateur, modifiable ensuite | §2, US18 |
 | H11 | Maquettes | Wireframes W1 à W7 retenus ; thème Bootstrap sobre, logo du lycée s'il est fourni | §5 |

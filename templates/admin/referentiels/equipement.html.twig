@@ -1,0 +1,17 @@
+{% extends 'admin/_layout.html.twig' %}
+
+{% block title %}{{ 'references.edit_equipment'|trans }} · {{ parent() }}{% endblock %}
+
+{% block body %}
+    <div class="tt-carte tt-carte-large mx-auto bg-white p-4">
+        <h1 class="h4">{{ 'references.edit_equipment'|trans }}</h1>
+        <p class="text-secondary">{{ equipement.salle.batiment }} · {{ equipement.salle.nom }}</p>
+        {{ form_start(formulaire) }}
+            {{ form_widget(formulaire) }}
+            <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-primary">{{ 'admin.edit.submit_generic'|trans }}</button>
+                <a class="btn btn-outline-secondary" href="{{ path('app_admin_referentiel_salle', {id: equipement.salle.id}) }}">{{ 'admin.cancel'|trans }}</a>
+            </div>
+        {{ form_end(formulaire) }}
+    </div>
+{% endblock %}

@@ -1,0 +1,9 @@
+{# Bouton « Désactiver » ou « Réactiver » d'un élément : POST et jeton CSRF propre à l'élément. Jamais de « Supprimer ». #}
+<form method="post" action="{{ path('app_admin_referentiel_etat', {type: type, id: element.id, etat: element.actif ? 'desactiver' : 'reactiver'}) }}" class="m-0">
+    <input type="hidden" name="_csrf_token" value="{{ csrf_token('referentiel-' ~ type ~ '-' ~ element.id) }}">
+    {% if element.actif %}
+        <button type="submit" class="btn btn-sm btn-outline-danger">{{ 'admin.accounts.action.disable'|trans }}</button>
+    {% else %}
+        <button type="submit" class="btn btn-sm btn-outline-success">{{ 'admin.accounts.action.enable'|trans }}</button>
+    {% endif %}
+</form>

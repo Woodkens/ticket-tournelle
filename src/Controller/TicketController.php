@@ -10,6 +10,14 @@ use App\Form\Ticket\AffectationType;
 use App\Form\Ticket\ChangementStatutType;
 use App\Form\Ticket\CommentaireType;
 use App\Form\Ticket\JustificationType;
+use App\PieceJointe\GestionPiecesJointes;
+use App\PieceJointe\RefusPieceJointe;
+use App\Repository\PieceJointeRepository;
+use App\Entity\PieceJointe;
+use Symfony\Bridge\Doctrine\Attribute\MapEntity;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
+use Symfony\Component\HttpFoundation\File\UploadedFile;
+use Symfony\Component\HttpFoundation\ResponseHeaderBag;
 use App\Form\Ticket\PrioriteType;
 use App\Form\Ticket\TicketType;
 use App\Repository\CategorieRepository;
@@ -48,6 +56,8 @@ final class TicketController extends AbstractController
         private readonly TicketRepository $depot,
         private readonly CommentaireRepository $commentaires,
         private readonly UtilisateurRepository $utilisateurs,
+        private readonly GestionPiecesJointes $piecesJointes,
+        private readonly PieceJointeRepository $depotPieces,
     ) {
     }
 
@@ -124,6 +134,20 @@ final class TicketController extends AbstractController
 
         if ($formulaire->isSubmitted() && $formulaire->isValid()) {
             $saisie = $formulaire->getData();
+
+            // Photo facultative : contrôlée AVANT de créer le ticket ; un refus est journalisé et affiché
+            $photo = $this->photoEnvoyee($request);
+            if (null !== $photo) {
+                try {
+                    $this->piecesJointes->controler($photo, $this->compte());
+                } catch (RefusPieceJointe $refus) {
+                    return $this->render('tickets/declarer.html.twig', [
+                        'formulaire' => $formulaire,
+                        'erreur_photo' => $refus->getMessage(),
+                    ], new Response(status: Response::HTTP_UNPROCESSABLE_ENTITY));
+                }
+            }
+
             // La priorité n'est pas dans le formulaire : le service la calcule avec la matrice du CdC §4.2
             $ticket = $this->tickets->declarer(
                 $this->compte(),
@@ -138,10 +162,19 @@ final class TicketController extends AbstractController
 
             $this->addFlash('success', ['cle' => 'ticket.flash.created', 'params' => ['%numero%' => (string) $ticket->getId()]]);
 
+            if (null !== $photo) {
+                try {
+                    $this->piecesJointes->ajouter($ticket, $this->compte(), $photo);
+                } catch (RefusPieceJointe $refus) {
+                    // Rare : l'image passait les contrôles mais ne se ré-encode pas. Le ticket existe quand même.
+                    $this->addFlash('warning', $refus->getMessage());
+                }
+            }
+
             return $this->redirectToRoute('app_ticket_voir', ['id' => $ticket->getId()]);
         }
 
-        return $this->render('tickets/declarer.html.twig', ['formulaire' => $formulaire]);
+        return $this->render('tickets/declarer.html.twig', ['formulaire' => $formulaire, 'erreur_photo' => null]);
     }
 
     // ------------------------------------------------------------------ Détail
@@ -155,6 +188,49 @@ final class TicketController extends AbstractController
     }
 
     // ------------------------------------------------------------------ Actions (toutes en POST, avec jeton CSRF)
+
+    /** Ajouter une photo à un ticket (US11). Même droit qu'un commentaire public. */
+    #[Route('/{id}/joindre', name: 'app_ticket_joindre', requirements: ['id' => '\d+'], methods: ['POST'])]
+    public function joindre(Ticket $ticket, Request $request): Response
+    {
+        $this->denyAccessUnlessGranted(TicketVoter::JOINDRE, $ticket);
+
+        return $this->enUnClic($ticket, $request, 'attachment.flash.added', function () use ($ticket, $request): void {
+            try {
+                // Le fichier est confié tel quel au service : même trop gros, il est contrôlé et son refus journalisé
+                $this->piecesJointes->ajouter($ticket, $this->compte(), $this->photoEnvoyee($request) ?? throw new RefusPieceJointe(RefusPieceJointe::ENVOI));
+            } catch (RefusPieceJointe $refus) {
+                throw new ActionTicketRefusee($refus->getMessage());
+            }
+        });
+    }
+
+    /**
+     * Afficher une photo. Jamais de lien direct vers le fichier : on passe toujours par ici, et le droit de
+     * VOIR le ticket est vérifié (IDOR). La photo doit en plus appartenir à CE ticket.
+     */
+    #[Route('/{id}/pieces/{piece}', name: 'app_ticket_piece', requirements: ['id' => '\d+', 'piece' => '\d+'], methods: ['GET'])]
+    public function piece(Ticket $ticket, #[MapEntity(id: 'piece')] PieceJointe $piece): Response
+    {
+        $this->denyAccessUnlessGranted(TicketVoter::VOIR, $ticket);
+        if ($piece->getTicket()->getId() !== $ticket->getId()) {
+            throw $this->createNotFoundException();
+        }
+
+        $reponse = new BinaryFileResponse($this->piecesJointes->cheminDe($piece), Response::HTTP_OK, [
+            'Content-Type' => $piece->getTypeMime(),
+            // Le navigateur n'a pas le droit de « deviner » un autre type, et le fichier ne peut rien exécuter
+            'X-Content-Type-Options' => 'nosniff',
+            'Content-Security-Policy' => "default-src 'none'; sandbox",
+            'Cache-Control' => 'private, no-store',
+        ]);
+        $reponse->setContentDisposition(
+            ResponseHeaderBag::DISPOSITION_INLINE,
+            sprintf('ticket-%d-%d.%s', $ticket->getId(), $piece->getId(), 'image/png' === $piece->getTypeMime() ? 'png' : 'jpg'),
+        );
+
+        return $reponse;
+    }
 
     #[Route('/{id}/commenter', name: 'app_ticket_commenter', requirements: ['id' => '\d+'], methods: ['POST'])]
     public function commenter(Ticket $ticket, Request $request): Response
@@ -379,8 +455,19 @@ final class TicketController extends AbstractController
             'historique' => $this->depot->historique($ticket),
             // Les commentaires internes ne sont lus en base que si le lecteur y a droit (US17)
             'commentaires' => $this->commentaires->pourTicket($ticket, $this->regles->peutLireLesCommentairesInternes($this->compte())),
+            'pieces' => $this->depotPieces->pourTicket($ticket),
+            'max_pieces' => GestionPiecesJointes::MAX_PAR_TICKET,
+            'peut_joindre' => $this->isGranted(TicketVoter::JOINDRE, $ticket) && $this->depotPieces->compterPourTicket($ticket) < GestionPiecesJointes::MAX_PAR_TICKET,
             'formulaires' => array_map(static fn (FormInterface $formulaire) => $formulaire->createView(), $formulaires),
         ], new Response(status: $codeHttp));
+    }
+
+    /** Le fichier du champ « photo », s'il y en a un (même en erreur : c'est le service qui juge). */
+    private function photoEnvoyee(Request $request): ?UploadedFile
+    {
+        $fichier = $request->files->get('photo');
+
+        return $fichier instanceof UploadedFile ? $fichier : null;
     }
 
     private function compte(): Utilisateur

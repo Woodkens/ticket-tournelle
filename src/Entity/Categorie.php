@@ -32,8 +32,8 @@ class Categorie
 
     public function __construct(string $libelleFr, string $libelleEn)
     {
-        $this->libelleFr = $libelleFr;
-        $this->libelleEn = $libelleEn;
+        $this->libelleFr = trim($libelleFr);
+        $this->libelleEn = trim($libelleEn);
     }
 
     public function getId(): ?int
@@ -47,8 +47,30 @@ class Categorie
         return 'en' === $locale ? $this->libelleEn : $this->libelleFr;
     }
 
+    public function getLibelleFr(): string
+    {
+        return $this->libelleFr;
+    }
+
+    public function getLibelleEn(): string
+    {
+        return $this->libelleEn;
+    }
+
+    public function renommer(string $libelleFr, string $libelleEn): void
+    {
+        $this->libelleFr = trim($libelleFr);
+        $this->libelleEn = trim($libelleEn);
+    }
+
     public function isActif(): bool
     {
         return $this->actif;
+    }
+
+    /** Désactivation (US18) : la catégorie ne se supprime pas, elle sort seulement des listes. */
+    public function setActif(bool $actif): void
+    {
+        $this->actif = $actif;
     }
 }

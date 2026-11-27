@@ -4,6 +4,7 @@ namespace App\Tests\Support;
 
 use App\Entity\Categorie;
 use App\Entity\Equipement;
+use App\Entity\PieceJointe;
 use App\Entity\Salle;
 use App\Entity\Ticket;
 use App\Entity\Utilisateur;
@@ -125,6 +126,27 @@ trait TicketsDeTestTrait
         $gestion->confirmer($ticket, $declarant);
 
         return $ticket;
+    }
+
+    /**
+     * Une photo déjà enregistrée sur un ticket, sans passer par l'envoi (pas besoin de GD) :
+     * un petit PNG valide écrit dans le dossier des pièces jointes de test.
+     */
+    protected function creerPiece(Ticket $ticket): PieceJointe
+    {
+        $contenu = (string) base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', true);
+        $nom = bin2hex(random_bytes(32)).'.png';
+        $dossier = \dirname(__DIR__, 2).'/var/test-uploads';
+        if (!is_dir($dossier)) {
+            mkdir($dossier, 0750, true);
+        }
+        file_put_contents($dossier.'/'.$nom, $contenu);
+
+        $piece = new PieceJointe($this->ticket($ticket), $this->ticket($ticket)->getDeclarant(), 'photo.png', PieceJointe::TYPE_PNG, \strlen($contenu), $nom, hash('sha256', $contenu));
+        $this->em()->persist($piece);
+        $this->em()->flush();
+
+        return $piece;
     }
 
     /** @return array<string, mixed> la ligne du ticket, lue directement en base */

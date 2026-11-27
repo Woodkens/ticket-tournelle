@@ -1,0 +1,17 @@
+# Ticket'Tournelle — rotation du journal de sécurité (ENF-17, D-42).
+# Installé dans /etc/logrotate.d/tickettournelle par : sudo deploy/commun/install-journaux.sh
+#
+# Un fichier par mois, 6 mois gardés (H8), compressés ; le fichier recréé reste root:adm, 640.
+/var/log/tickettournelle/security.log {
+    monthly
+    rotate 6
+    compress
+    delaycompress
+    missingok
+    notifempty
+    create 0640 root adm
+    sharedscripts
+    postrotate
+        /usr/lib/rsyslog/rsyslog-rotate
+    endscript
+}

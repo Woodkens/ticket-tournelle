@@ -85,7 +85,7 @@ Redémarrer WSL : `wsl --shutdown`, puis `wsl -d Debian`.
 sudo apt-get update && sudo apt-get upgrade -y
 sudo apt-get install -y git unzip curl ca-certificates nginx mariadb-server \
   php8.4-fpm php8.4-cli php8.4-mysql php8.4-xml php8.4-mbstring php8.4-intl \
-  php8.4-zip php8.4-curl php8.4-opcache composer gitleaks
+  php8.4-zip php8.4-curl php8.4-opcache php8.4-gd composer gitleaks age rsyslog
 ```
 
 Versions obtenues le 14/11/2026 : PHP 8.4.27, MariaDB 11.8.6, Nginx 1.26.3, Composer 2.8.8, gitleaks 8.16.0.
@@ -381,12 +381,58 @@ php bin/console app:tickets:cloturer-resolus
 ```
 
 - **Jours ouvrés** (H16) : du lundi au vendredi, sans jours fériés ni vacances scolaires.
-- **Schéma** : tout le MPD sauf `piece_jointe` (S8) est maintenant comparé par `doctrine:schema:validate`.
+- **Schéma** : toutes les tables du MPD sont comparées par `doctrine:schema:validate` depuis la S8.
+- **Cron** : sur le serveur, la ligne est installée par `deploy/commun/install-sauvegarde.sh` (voir C.7).
 
-### C.7 Vérifications (à relancer après chaque modification)
+### C.7 Finitions et durcissement (S8)
+
+**Mise en place sur un poste** (une fois, après avoir récupéré la branche) :
 
 ```bash
-php bin/phpunit                                    # connexion, 2FA, comptes, tickets, IDOR, injections (B.7 requis)
+sudo apt-get install -y php8.4-gd age rsyslog && sudo systemctl restart php8.4-fpm
+```
+
+```bash
+(set -a; . ~/.config/tickettournelle/migrate.env; php bin/console doctrine:migrations:migrate --no-interaction)
+```
+
+```bash
+sudo deploy/dev/create-test-db.sh && sudo deploy/dev/install-web.sh && sudo deploy/commun/install-journaux.sh
+```
+
+- **Pièces jointes** (US11, D-37) : JPG ou PNG, 5 Mo, contrôlées par `src/PieceJointe/VerificationImage.php`
+  puis ré-encodées par GD (EXIF et code caché retirés). Rangées dans `UPLOAD_DIR` (`uploads/` en dev,
+  `/var/lib/tickettournelle/uploads` en production), affichées seulement par le contrôleur. Chaque refus est
+  journalisé (`UPLOAD_REJECTED`).
+- **Indicateurs** (`/fr/indicateurs`, US07, D-38) : lecture pour les techniciens, les administrateurs et la
+  Direction ; export CSV pour la Direction ; « Imprimer → Enregistrer en PDF » donne un rapport propre.
+- **Administration** (D-39) : « Catégories et salles » (`/fr/admin/referentiels`, jamais de suppression) et
+  « Journal d'audit » (`/fr/admin/journal`, lecture seule, export CSV).
+- **Bilinguisme** (D-40) : `tests/I18n/TraductionsTest.php` échoue s'il manque une traduction.
+- **En-têtes** (D-41) : CSP stricte avec jeton et en-têtes de sécurité posés par Symfony ; HSTS, fichiers
+  statiques et restriction de `/admin` aux postes autorisés dans le modèle Nginx de production.
+- **Journal de sécurité** (D-42) : envoyé à syslog ; rsyslog l'écrit dans `/var/log/tickettournelle/security.log`
+  (`root:adm`, `640`) ; rotation mensuelle, 6 mois.
+- **Sauvegarde** (D-43) : la clé de chiffrement se génère sur **son** poste, hors du dépôt :
+
+```bash
+age-keygen -o ~/cle-sauvegarde-tickettournelle.txt && age-keygen -y ~/cle-sauvegarde-tickettournelle.txt > ~/sauvegarde.pub
+```
+
+```bash
+sudo deploy/commun/create-backup-account.sh && sudo deploy/commun/install-sauvegarde.sh ~/sauvegarde.pub
+```
+
+```bash
+sudo /usr/local/sbin/tickettournelle-sauvegarde
+```
+
+  Test de restauration : `docs/recette/test-restauration.md`. Installation du serveur du lycée : `docs/exploitation.md`.
+
+### C.8 Vérifications (à relancer après chaque modification)
+
+```bash
+php bin/phpunit                                    # connexion, 2FA, tickets, IDOR, pièces jointes, en-têtes, i18n (B.7 requis)
 composer audit                                     # 0 vulnérabilité attendue (ENF-23)
 gitleaks detect --source . --redact --no-banner    # 0 fuite attendue (ENF-11)
 git check-ignore -v .env.local                     # doit afficher la règle du .gitignore

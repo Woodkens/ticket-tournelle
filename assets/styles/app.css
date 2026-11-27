@@ -166,3 +166,182 @@ body {
 #informations dd {
     margin-bottom: 0.6rem;
 }
+
+/* Photos jointes à un ticket */
+.tt-photo {
+    max-width: 180px;
+}
+
+.tt-photo img {
+    width: 180px;
+    height: 135px;
+    object-fit: cover;
+    border: 1px solid var(--tt-bordure);
+    border-radius: 0.5rem;
+}
+
+/* ---------- Indicateurs (S8) ---------- */
+
+/* Barres horizontales en CSS : pas de bibliothèque de graphiques, et pas d attribut style= dans la page
+   (la CSP interdit les styles écrits dans la page). Une classe par largeur, de 0 à 100 %. */
+.tt-barre-ligne {
+    display: grid;
+    grid-template-columns: minmax(8rem, 35%) 1fr 3rem;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 0.4rem;
+}
+
+.tt-barre {
+    display: block;
+    height: 0.9rem;
+    background-color: var(--tt-fond);
+    border-radius: 0.25rem;
+    overflow: hidden;
+}
+
+.tt-barre > span {
+    display: block;
+    height: 100%;
+    background-color: var(--tt-bleu);
+}
+
+.tt-barre-nombre {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+}
+
+.tt-barre-0 { width: 0%; }
+.tt-barre-1 { width: 1%; }
+.tt-barre-2 { width: 2%; }
+.tt-barre-3 { width: 3%; }
+.tt-barre-4 { width: 4%; }
+.tt-barre-5 { width: 5%; }
+.tt-barre-6 { width: 6%; }
+.tt-barre-7 { width: 7%; }
+.tt-barre-8 { width: 8%; }
+.tt-barre-9 { width: 9%; }
+.tt-barre-10 { width: 10%; }
+.tt-barre-11 { width: 11%; }
+.tt-barre-12 { width: 12%; }
+.tt-barre-13 { width: 13%; }
+.tt-barre-14 { width: 14%; }
+.tt-barre-15 { width: 15%; }
+.tt-barre-16 { width: 16%; }
+.tt-barre-17 { width: 17%; }
+.tt-barre-18 { width: 18%; }
+.tt-barre-19 { width: 19%; }
+.tt-barre-20 { width: 20%; }
+.tt-barre-21 { width: 21%; }
+.tt-barre-22 { width: 22%; }
+.tt-barre-23 { width: 23%; }
+.tt-barre-24 { width: 24%; }
+.tt-barre-25 { width: 25%; }
+.tt-barre-26 { width: 26%; }
+.tt-barre-27 { width: 27%; }
+.tt-barre-28 { width: 28%; }
+.tt-barre-29 { width: 29%; }
+.tt-barre-30 { width: 30%; }
+.tt-barre-31 { width: 31%; }
+.tt-barre-32 { width: 32%; }
+.tt-barre-33 { width: 33%; }
+.tt-barre-34 { width: 34%; }
+.tt-barre-35 { width: 35%; }
+.tt-barre-36 { width: 36%; }
+.tt-barre-37 { width: 37%; }
+.tt-barre-38 { width: 38%; }
+.tt-barre-39 { width: 39%; }
+.tt-barre-40 { width: 40%; }
+.tt-barre-41 { width: 41%; }
+.tt-barre-42 { width: 42%; }
+.tt-barre-43 { width: 43%; }
+.tt-barre-44 { width: 44%; }
+.tt-barre-45 { width: 45%; }
+.tt-barre-46 { width: 46%; }
+.tt-barre-47 { width: 47%; }
+.tt-barre-48 { width: 48%; }
+.tt-barre-49 { width: 49%; }
+.tt-barre-50 { width: 50%; }
+.tt-barre-51 { width: 51%; }
+.tt-barre-52 { width: 52%; }
+.tt-barre-53 { width: 53%; }
+.tt-barre-54 { width: 54%; }
+.tt-barre-55 { width: 55%; }
+.tt-barre-56 { width: 56%; }
+.tt-barre-57 { width: 57%; }
+.tt-barre-58 { width: 58%; }
+.tt-barre-59 { width: 59%; }
+.tt-barre-60 { width: 60%; }
+.tt-barre-61 { width: 61%; }
+.tt-barre-62 { width: 62%; }
+.tt-barre-63 { width: 63%; }
+.tt-barre-64 { width: 64%; }
+.tt-barre-65 { width: 65%; }
+.tt-barre-66 { width: 66%; }
+.tt-barre-67 { width: 67%; }
+.tt-barre-68 { width: 68%; }
+.tt-barre-69 { width: 69%; }
+.tt-barre-70 { width: 70%; }
+.tt-barre-71 { width: 71%; }
+.tt-barre-72 { width: 72%; }
+.tt-barre-73 { width: 73%; }
+.tt-barre-74 { width: 74%; }
+.tt-barre-75 { width: 75%; }
+.tt-barre-76 { width: 76%; }
+.tt-barre-77 { width: 77%; }
+.tt-barre-78 { width: 78%; }
+.tt-barre-79 { width: 79%; }
+.tt-barre-80 { width: 80%; }
+.tt-barre-81 { width: 81%; }
+.tt-barre-82 { width: 82%; }
+.tt-barre-83 { width: 83%; }
+.tt-barre-84 { width: 84%; }
+.tt-barre-85 { width: 85%; }
+.tt-barre-86 { width: 86%; }
+.tt-barre-87 { width: 87%; }
+.tt-barre-88 { width: 88%; }
+.tt-barre-89 { width: 89%; }
+.tt-barre-90 { width: 90%; }
+.tt-barre-91 { width: 91%; }
+.tt-barre-92 { width: 92%; }
+.tt-barre-93 { width: 93%; }
+.tt-barre-94 { width: 94%; }
+.tt-barre-95 { width: 95%; }
+.tt-barre-96 { width: 96%; }
+.tt-barre-97 { width: 97%; }
+.tt-barre-98 { width: 98%; }
+.tt-barre-99 { width: 99%; }
+.tt-barre-100 { width: 100%; }
+
+/* Impression : « Imprimer > Enregistrer en PDF » donne un rapport propre (US21) */
+@media print {
+    header, footer, .tt-sous-menu, .tt-ecran-seulement, .alert, nav {
+        display: none !important;
+    }
+
+    body {
+        background: #fff;
+    }
+
+    main.container {
+        max-width: 100%;
+        padding: 0;
+    }
+
+    .tt-panneau {
+        break-inside: avoid;
+        border-color: #999;
+    }
+
+    .tt-barre > span {
+        background-color: #333 !important;
+        print-color-adjust: exact;
+        -webkit-print-color-adjust: exact;
+    }
+
+    .badge {
+        border: 1px solid #333;
+        color: #000 !important;
+        background: #fff !important;
+    }
+}

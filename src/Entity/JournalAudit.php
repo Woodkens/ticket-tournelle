@@ -12,7 +12,7 @@ use Doctrine\ORM\Mapping as ORM;
  * et le compte SQL tt_app n'a de toute façon ni UPDATE ni DELETE sur cette table (ENF-16).
  * La date est posée par MariaDB (DEFAULT CURRENT_TIMESTAMP) : l'application ne peut pas la falsifier.
  */
-#[ORM\Entity]
+#[ORM\Entity(repositoryClass: \App\Repository\JournalAuditRepository::class)]
 #[ORM\Table(name: 'journal_audit')]
 #[ORM\Index(name: 'idx_audit_date', columns: ['date_action'])]
 #[ORM\Index(name: 'idx_audit_acteur', columns: ['id_acteur', 'date_action'])]

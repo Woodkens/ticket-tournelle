@@ -155,7 +155,7 @@ Pourquoi MD5 et SHA1 seuls ne conviennent pas : ce sont des fonctions rapides, c
 
 ### 6.4 — Gestion des secrets
 
-- **Stockage** : mots de passe de base, clé secrète de l'application (APP\_SECRET) et identifiants SMTP sont dans `.env.local` sur le serveur, avec les droits 640 (root:www-data).
+- **Stockage** : mots de passe de base, clé secrète de l'application (APP\_SECRET) et identifiants SMTP sont dans `.env.local` sur le serveur, avec les droits 640 (root et le groupe du compte dédié de PHP-FPM, `tickettournelle`, D-43).
 - **Hors Git** : le `.env` committé ne contient que des valeurs factices ; `.env.local` est dans le `.gitignore` dès le premier commit.
 - **Contrôle** : scan des secrets (gitleaks) avant chaque push, et vérification de l'historique avant le rendu du dépôt.
 - **Séparation** : secrets de production différents de ceux de développement, et jamais transmis par Trello, e-mail ou l'espace collaboratif.
@@ -165,10 +165,10 @@ Pourquoi MD5 et SHA1 seuls ne conviennent pas : ce sont des fonctions rapides, c
 
 | Quoi | Où | Qui peut modifier |
 | --- | --- | --- |
-| Connexions réussies et échouées, blocages, déconnexions (compte s'il est connu, IP, horodatage) | Table `journal_audit` en base + fichier `/var/log/tickettournelle/security.log` (Monolog) | L'application peut ajouter (INSERT) mais ni modifier ni supprimer ; fichier lisible par root et le groupe adm |
+| Connexions réussies et échouées, blocages, déconnexions (compte s'il est connu, IP, horodatage) | Table `journal_audit` en base + fichier `/var/log/tickettournelle/security.log`, écrit par rsyslog sous root (D-42) | L'application peut ajouter (INSERT) mais ni modifier ni supprimer ; fichier lisible par root et le groupe adm |
 | Actions admin : création, désactivation, changement de rôle, réinitialisation | Table `journal_audit` en base + fichier | L'application peut ajouter (INSERT) mais ni modifier ni supprimer |
 | Changements de statut et d'affectation des tickets | Table `historique_statut` en base | Idem : ajout seul |
-| Refus d'accès (403, tentatives IDOR), uploads refusés | Fichier `security.log` | Personne via l'application |
+| Refus d'accès (403, tentatives IDOR), uploads refusés | Table `journal_audit` (`ACCESS_DENIED`, `UPLOAD_REJECTED`) + fichier `security.log` | L'application peut ajouter mais ni modifier ni supprimer |
 
 Règles communes : jamais de mot de passe ni de contenu de ticket dans les logs, rotation par logrotate, conservation 6 mois, consultation réservée aux administrateurs.
 
