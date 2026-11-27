@@ -90,6 +90,9 @@ final class TicketType extends AbstractType
                 'choice_label' => static fn (Urgence $urgence): string => 'ticket.urgency.'.$urgence->value,
                 'constraints' => [new NotNull()],
             ]);
+        // La photo facultative (US11) n'est PAS un champ de ce formulaire : c'est un simple champ HTML lu par le
+        // contrôleur, pour que TOUT fichier, même trop gros, passe par VerificationImage et que son refus soit
+        // journalisé. Le champ fichier de Symfony refuse lui-même les fichiers trop gros, sans rien journaliser (D-37).
     }
 
     public function configureOptions(OptionsResolver $resolver): void

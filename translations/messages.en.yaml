@@ -391,3 +391,23 @@ notification:
         critique: "CRITICAL ticket #%numero% to be handled"
         commentaire: "Ticket #%numero%: new comment"
         affectation: "Ticket #%numero%: it has been assigned to you"
+attachment:
+    title: "Photos"
+    none: "No photo."
+    field: "Add a photo"
+    field_optional: "Photo (optional)"
+    help: "JPG or PNG, 5 MB at most. The photo is saved again by the server: its hidden information (GPS location, device) is removed."
+    submit: "Upload the photo"
+    alt: "Attached photo: %nom%"
+    flash:
+        added: "The photo has been added."
+    error:
+        upload: "The file was not received. Try again."
+        size: "The file is larger than 5 MB."
+        extension: "Only .jpg, .jpeg and .png files are accepted."
+        type: "This file is not a JPG or PNG image."
+        signature: "This file is not a JPG or PNG image."
+        mismatch: "The file extension does not match its content."
+        dimensions: "The image is too large (25 million pixels at most)."
+        unreadable: "The image is damaged or unreadable."
+        limit: "This ticket already has 5 photos."

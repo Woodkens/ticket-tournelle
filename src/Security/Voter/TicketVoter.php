@@ -30,6 +30,7 @@ final class TicketVoter extends Voter
     public const VOIR = 'TICKET_VOIR';
     public const COMMENTER = 'TICKET_COMMENTER';
     public const COMMENTER_EN_INTERNE = 'TICKET_COMMENTER_EN_INTERNE';
+    public const JOINDRE = 'TICKET_JOINDRE';
     public const PRENDRE = 'TICKET_PRENDRE';
     public const REPRENDRE = 'TICKET_REPRENDRE';
     public const AFFECTER = 'TICKET_AFFECTER';
@@ -41,7 +42,7 @@ final class TicketVoter extends Voter
 
     private const SANS_TICKET = [self::DECLARER, self::FILE];
     private const SUR_UN_TICKET = [
-        self::VOIR, self::COMMENTER, self::COMMENTER_EN_INTERNE, self::PRENDRE, self::REPRENDRE, self::AFFECTER,
+        self::VOIR, self::COMMENTER, self::COMMENTER_EN_INTERNE, self::JOINDRE, self::PRENDRE, self::REPRENDRE, self::AFFECTER,
         self::CHANGER_STATUT, self::CHANGER_PRIORITE, self::ANNULER, self::CONFIRMER, self::ROUVRIR,
     ];
 
@@ -82,6 +83,8 @@ final class TicketVoter extends Voter
             self::VOIR => $this->regles->peutVoir($compte, $subject),
             self::COMMENTER => $this->regles->peutCommenter($compte, $subject),
             self::COMMENTER_EN_INTERNE => $this->regles->peutCommenterEnInterne($compte, $subject),
+            // Ajouter une photo : même règle qu'un commentaire public (voir le ticket, ticket pas terminé)
+            self::JOINDRE => $this->regles->peutCommenter($compte, $subject),
             self::PRENDRE => $this->regles->peutPrendre($compte, $subject),
             self::REPRENDRE => $this->regles->peutReprendre($compte, $subject),
             self::AFFECTER => $this->regles->peutAffecter($compte, $subject),

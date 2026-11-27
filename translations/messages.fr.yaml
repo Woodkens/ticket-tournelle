@@ -391,3 +391,23 @@ notification:
         critique: "Ticket CRITIQUE #%numero% à prendre en charge"
         commentaire: "Ticket #%numero% : nouveau commentaire"
         affectation: "Ticket #%numero% : il vous a été affecté"
+attachment:
+    title: "Photos"
+    none: "Aucune photo."
+    field: "Ajouter une photo"
+    field_optional: "Photo (facultative)"
+    help: "JPG ou PNG, 5 Mo au maximum. La photo est réenregistrée par le serveur : ses informations cachées (position GPS, appareil) sont retirées."
+    submit: "Envoyer la photo"
+    alt: "Photo jointe : %nom%"
+    flash:
+        added: "La photo a été ajoutée."
+    error:
+        upload: "Le fichier n'a pas été reçu. Réessayez."
+        size: "Le fichier dépasse 5 Mo."
+        extension: "Seuls les fichiers .jpg, .jpeg et .png sont acceptés."
+        type: "Ce fichier n'est pas une image JPG ou PNG."
+        signature: "Ce fichier n'est pas une image JPG ou PNG."
+        mismatch: "L'extension du fichier ne correspond pas à son contenu."
+        dimensions: "L'image est trop grande (25 millions de pixels au maximum)."
+        unreadable: "L'image est abîmée ou illisible."
+        limit: "Ce ticket a déjà 5 photos."

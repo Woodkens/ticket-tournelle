@@ -166,3 +166,16 @@ body {
 #informations dd {
     margin-bottom: 0.6rem;
 }
+
+/* Photos jointes à un ticket */
+.tt-photo {
+    max-width: 180px;
+}
+
+.tt-photo img {
+    width: 180px;
+    height: 135px;
+    object-fit: cover;
+    border: 1px solid var(--tt-bordure);
+    border-radius: 0.5rem;
+}

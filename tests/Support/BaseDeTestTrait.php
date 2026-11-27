@@ -36,13 +36,19 @@ trait BaseDeTestTrait
 
         // Ordre imposé par les clés étrangères. Les catégories (données initiales du MPD) sont conservées.
         $tables = [
-            'notification', 'commentaire', 'historique_statut', 'ticket', 'equipement', 'salle',
+            'notification', 'piece_jointe', 'commentaire', 'historique_statut', 'ticket', 'equipement', 'salle',
             'code_secours', 'jeton_compte', 'journal_audit', 'utilisateur',
         ];
         foreach ($tables as $table) {
             $connexion->executeStatement('DELETE FROM '.$table);
         }
         static::getContainer()->get('cache.rate_limiter')->clear();
+
+        // Fichiers des pièces jointes de test (UPLOAD_DIR de .env.test, jamais le dossier de développement)
+        $dossier = \dirname(__DIR__, 2).'/var/test-uploads';
+        foreach (glob($dossier.'/*') ?: [] as $fichier) {
+            unlink($fichier);
+        }
     }
 
     /**

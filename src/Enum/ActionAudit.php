@@ -42,6 +42,10 @@ enum ActionAudit: string
     // ----- Tickets et référentiels (S7) -----
     /** La priorité suggérée a été ajustée par un technicien ou un administrateur (CdC §4.2). */
     case PrioriteTicketChangee = 'TICKET_PRIORITY_CHANGED';
+    /** Photo ajoutée à un ticket, après contrôles et ré-encodage (US11). */
+    case PieceJointeAjoutee = 'ATTACHMENT_ADDED';
+    /** Fichier refusé : extension, type, signature, taille, dimensions… (ENF-14, ENF-30). */
+    case UploadRefuse = 'UPLOAD_REJECTED';
     /** Salles et équipements importés depuis la console. */
     case SallesImportees = 'ROOMS_IMPORTED';
 
