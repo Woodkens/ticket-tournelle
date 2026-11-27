@@ -32,12 +32,18 @@ git push -u origin main
 
 ### A.2 Relecture croisée (ENF-32)
 
-- On ne travaille jamais directement sur `main` : une branche `feature/<sujet>` par fonctionnalité.
-- Fusion dans `main` uniquement par **Pull Request relue et approuvée par l'autre membre du binôme**.
-- **État** : la protection de branche GitHub n'est pas disponible sur un dépôt privé d'un compte gratuit ;
-  la règle s'applique donc **par convention**, vérifiable dans l'historique des Pull Requests.
-  Si le compte la permet (Settings → Branches → *Add rule* sur `main`, « Require a pull request
-  before merging »), elle est activée et cette ligne est mise à jour.
+- On ne développe jamais directement sur `main` : une branche `feature/<sujet>` par fonctionnalité.
+- La branche est fusionnée dans le `main` local (`git merge --no-ff`) quand tous les contrôles de C.8 sont au
+  vert : tests, `composer audit` et gitleaks.
+- **Relecture croisée par le binôme de tout ce qui part sur `origin/main`, avant chaque push** (D-44). Le push
+  est toujours lancé par un membre du binôme, jamais par un outil. Il ne part qu'une fois les deux membres
+  d'accord.
+- **Trace** : chaque relecture est notée par une ligne datée dans `docs/journal-decisions.md`, par exemple
+  « S8 relue par William Matondo Ngongo et Woodkens Guervil avant le push ». La liste à relire s'obtient avec
+  `git log --oneline origin/main..main` (et `git diff origin/main..main` pour le détail).
+- **État** : la protection de branche GitHub n'est pas disponible sur un dépôt privé d'un compte gratuit. La
+  règle s'applique donc **par convention**, et on la vérifie en comparant l'historique de `main` aux lignes de
+  relecture du journal.
 
 ### A.3 Convention de commits
 

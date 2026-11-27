@@ -388,3 +388,12 @@ Binôme : William Matondo Ngongo · Woodkens Guervil. Une entrée par choix nota
 - **Justification** : le serveur sait chiffrer mais pas déchiffrer, donc un serveur ou un disque de sauvegarde volé ne livre rien. La clé privée, générée par le binôme, est gardée sur une clé USB et en copie papier au lycée, jamais dans Git.
 - **Lien** : ENF-18, ENF-19, ENF-20, ENF-21, ENF-24, R1 §2 (sauvegardes) et §4, C3.
 - **Auteur** : William
+
+### D-44 — Relecture croisée au moment du push, et non plus à la fusion
+- **Date** : 27/11/2026
+- **Contexte** : ENF-32 et le README A.2 imposaient une Pull Request relue avant chaque fusion dans `main`. Or les fusions se font maintenant en local dès que les contrôles sont au vert, et c'est le push qui reste le geste du binôme.
+- **Options étudiées** : garder une Pull Request relue avant chaque fusion ; fusionner sans aucune relecture ; fusionner en local quand tout est au vert, et relire en binôme tout ce qui part sur `origin/main`, avant chaque push.
+- **Choix** : fusion locale dans `main` (`--no-ff`) permise quand les tests, `composer audit` et gitleaks sont au vert. Le binôme relit ensemble tout ce qui part sur `origin/main` avant chaque push (`git log` et `git diff origin/main..main`). Chaque relecture laisse une ligne datée dans ce journal.
+- **Justification** : c'est le push qui publie le code sur le dépôt partagé, c'est donc là que la relecture protège vraiment, et un même lot peut regrouper plusieurs fusions. Les deux membres continuent de relire tout le code, ce qui permet à chacun de défendre à l'oral la partie de l'autre.
+- **Lien** : ENF-32, README A.2, CdC §8 (travail transverse : revue croisée).
+- **Auteur** : binôme
