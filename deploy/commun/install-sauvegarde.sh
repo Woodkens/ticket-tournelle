@@ -5,7 +5,9 @@
 #   [destination]          : dossier sur un support séparé ; par défaut /var/backups/tickettournelle-externe (dev)
 set -euo pipefail
 
-DEV_USER=${SUDO_USER:?"Lancer avec sudo depuis son compte (pas en root direct)"}
+# Compte qui lance la clôture automatique : celui de PHP-FPM. Sur le poste de dev, son propre compte ;
+# sur le serveur : APP_USER=tickettournelle sudo -E deploy/commun/install-sauvegarde.sh …
+DEV_USER=${APP_USER:-${SUDO_USER:?"Lancer avec sudo depuis son compte (pas en root direct)"}}
 PROJECT=$(cd "$(dirname "$0")/../.." && pwd)
 CLE=${1:?"Usage : sudo $0 <fichier-clé-publique> [destination]"}
 DESTINATION=${2:-/var/backups/tickettournelle-externe}
