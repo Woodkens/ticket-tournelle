@@ -7,9 +7,10 @@ ENF-14 (journalisation des refus), décision D-27.
 | --- | --- |
 | Binôme | William Matondo Ngongo · Woodkens Guervil |
 | Séance | S7 |
-| Date du test manuel | *à compléter* |
-| Testeur | *à compléter* |
-| Version testée (commit) | *à compléter : `git log --oneline -1`* |
+| Date du test manuel | 27/11/2026 |
+| Testeur | Woodkens Guervil |
+| Version testée (commit) | `c65f46e` (branche `feature/tickets`), fusionnée dans `main` par `991c6ff` |
+| Résultat | **Conforme** : voir §4 |
 
 ## 1. Ce qu'on vérifie
 
@@ -64,10 +65,16 @@ un technicien (qui ne peut pas annuler ni confirmer à la place du déclarant) e
 
 Deux comptes utilisateurs ordinaires (rôle `ROLE_USER`), créés par l'administrateur ou par la console :
 
-| Compte | E-mail | Rôle |
+Comptes de test fictifs de la base de développement. Leurs adresses e-mail ne sont pas recopiées ici
+(données de compte, dépôt Git partagé) : on les désigne par leur numéro `id_utilisateur`.
+
+| Compte | `id_utilisateur` | Rôle |
 | --- | --- | --- |
-| A | *à compléter* | Utilisateur |
-| B | *à compléter* | Utilisateur |
+| A | 10 | Utilisateur |
+| B | 11 | Utilisateur |
+| Technicien (pour les tickets de B) | 12 | Technicien |
+
+Ticket visé : **N = 1**, déclaré par A.
 
 Deux navigateurs différents (ou une fenêtre normale et une fenêtre privée), pour rester connecté aux deux comptes
 en même temps. Au moins une salle en base (`php bin/console app:import-salles docs/exemples/import-salles-exemple.csv`).
@@ -76,15 +83,15 @@ en même temps. Au moins une salle en base (`php bin/console app:import-salles d
 
 | N° | Qui | Action | Résultat attendu | Obtenu |
 | --- | --- | --- | --- | --- |
-| 1 | A | Se connecter, « Déclarer un incident », envoyer. Noter le numéro **N** affiché (« Ticket #N enregistré »). | Le détail du ticket #N s'affiche. | ☐ |
-| 2 | B | Se connecter, ouvrir « Mes tickets ». | Le ticket #N **n'apparaît pas** dans la liste de B. | ☐ |
-| 3 | B | Taper dans la barre d'adresse : `https://localhost/fr/tickets/N`. | Page **« Accès refusé »** (403). Aucune information du ticket n'est visible. | ☐ |
-| 4 | B | Déclarer son propre ticket (numéro **M**), l'ouvrir, puis remplacer **M** par **N** dans l'adresse. | Même page 403. | ☐ |
-| 5 | B | Sur son ticket #M, ouvrir les outils du navigateur (F12), onglet Réseau. Écrire un commentaire, puis rejouer la requête en remplaçant `/tickets/M/commenter` par `/tickets/N/commenter` (clic droit → « Modifier et renvoyer »). | Réponse **403**. | ☐ |
-| 6 | B | Même manipulation avec `/tickets/N/annuler`. | Réponse **403**. | ☐ |
-| 7 | B | Taper `https://localhost/fr/tickets/file`. | Page 403 : la file de tous les tickets est réservée aux techniciens et aux administrateurs. | ☐ |
-| 8 | A | Recharger le détail du ticket #N. | Statut toujours « Nouveau », aucun commentaire de B, historique inchangé. | ☐ |
-| 9 | A | Ajouter un commentaire sur son ticket #N. | Le commentaire est publié : la même action, permise à son propriétaire. | ☐ |
+| 1 | A | Se connecter, « Déclarer un incident », envoyer. Noter le numéro **N** affiché (« Ticket #N enregistré »). | Le détail du ticket #N s'affiche. | ☑ ticket #1 |
+| 2 | B | Se connecter, ouvrir « Mes tickets ». | Le ticket #N **n'apparaît pas** dans la liste de B. | ☑ |
+| 3 | B | Taper dans la barre d'adresse : `https://localhost/fr/tickets/N`. | Page **« Accès refusé »** (403). Aucune information du ticket n'est visible. | ☑ 403 sur `/fr/tickets/1` |
+| 4 | B | Déclarer son propre ticket (numéro **M**), l'ouvrir, puis remplacer **M** par **N** dans l'adresse. | Même page 403. | — non rejoué à la main (même route que l'étape 3) ; couvert par `IdorTest` |
+| 5 | B | Sur son ticket #M, ouvrir les outils du navigateur (F12), onglet Réseau. Écrire un commentaire, puis rejouer la requête en remplaçant `/tickets/M/commenter` par `/tickets/N/commenter` (clic droit → « Modifier et renvoyer »). | Réponse **403**. | ☑ 403 sur le POST `/fr/tickets/1/commenter` rejoué |
+| 6 | B | Même manipulation avec `/tickets/N/annuler`. | Réponse **403**. | — non rejoué à la main ; couvert par `IdorTest` (10 routes, 3 états du ticket) |
+| 7 | B | Taper `https://localhost/fr/tickets/file`. | Page 403 : la file de tous les tickets est réservée aux techniciens et aux administrateurs. | ☑ |
+| 8 | A | Recharger le détail du ticket #N. | Statut toujours « Nouveau », aucun commentaire de B, historique inchangé. | ☑ |
+| 9 | A | Ajouter un commentaire sur son ticket #N. | Le commentaire est publié : la même action, permise à son propriétaire. | ☑ |
 
 > **Capture 2** — étape 3 : la page 403 dans le navigateur de B, avec l'adresse `/fr/tickets/N` visible.
 >
@@ -120,12 +127,32 @@ sudo mariadb tickettournelle -e "SELECT id_ticket, statut, id_declarant, id_assi
 
 | Critère | Attendu | Obtenu |
 | --- | --- | --- |
-| B ne voit pas le ticket de A (liste et détail) | 403, aucune donnée affichée | ☐ conforme · ☐ non conforme |
-| B ne commente pas, n'annule pas, ne modifie pas le ticket de A | 403, base inchangée | ☐ conforme · ☐ non conforme |
-| Chaque tentative est journalisée | `ACCESS_DENIED` avec B et le ticket visé | ☐ conforme · ☐ non conforme |
-| A garde tous ses droits sur son ticket | actions acceptées | ☐ conforme · ☐ non conforme |
+| B ne voit pas le ticket de A (liste et détail) | 403, aucune donnée affichée | ☑ conforme · ☐ non conforme |
+| B ne commente pas, n'annule pas, ne modifie pas le ticket de A | 403, base inchangée | ☑ conforme · ☐ non conforme |
+| Chaque tentative est journalisée | `ACCESS_DENIED` avec B et le ticket visé | ☑ conforme · ☐ non conforme |
+| A garde tous ses droits sur son ticket | actions acceptées | ☑ conforme · ☐ non conforme |
 
-**Conclusion** : *à compléter après le test manuel.*
+**Journal relevé après le test** (base de développement, dates en UTC, soit une heure de plus à Paris) :
+
+| `date_action` (UTC) | `id_acteur` | `cible_type` | `cible_id` | `detail` | Étape |
+| --- | --- | --- | --- | --- | --- |
+| 27/11/2026 08:38:55 | 11 (B) | ticket | 1 | `app_ticket_voir` | 3 |
+| 27/11/2026 09:11:50 | 11 (B) | ticket | 1 | `app_ticket_commenter` | 5 |
+| 27/11/2026 09:21:03 | 11 (B) | — | — | `app_tickets_file` | 7 |
+
+Trois lignes `ACCESS_DENIED`, une par tentative de B, toutes au nom de B ; les deux premières désignent le
+ticket #1. La file (étape 7) n'est pas un ticket précis : `cible_type` est vide, c'est le comportement attendu.
+
+**État du ticket #1 après le test** : statut « Nouveau », 1 ligne d'historique (la création), 1 commentaire,
+écrit par A (étape 9) ; aucun commentaire de B.
+
+**Test automatique** : `IdorTest` 9/9 au vert (225 assertions), relancé sur `main` après la fusion
+(`991c6ff`) ; suite complète 197/197.
+
+**Conclusion** : **conforme**. B a été refusé en 403 sur `/fr/tickets/1` et sur un POST
+`/fr/tickets/1/commenter` rejoué à la main, chaque refus est journalisé, et le ticket de A n'a pas été modifié.
+Les étapes 4 et 6 n'ont pas été rejouées à la main ; elles sont couvertes par le test automatique, qui vise les
+10 routes à numéro de ticket. Les captures 1 à 5 sont à insérer aux emplacements prévus.
 
 ## 5. Pour l'oral
 
