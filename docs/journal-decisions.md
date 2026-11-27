@@ -414,3 +414,5 @@ Binôme : William Matondo Ngongo · Woodkens Guervil. Une entrée par choix nota
 - **Justification** : un lien cliqué ou une redirection depuis un autre site est une navigation de premier niveau : le cookie SameSite=Lax y est quand même envoyé (il n'est bloqué que pour une requête secondaire, comme une image chargée depuis un autre site), si bien qu'une requête GET qui modifie une donnée pourrait être déclenchée à l'insu de la personne, ce que le POST avec jeton empêche. La liste fermée et le retour limité aux pages du site évitent d'écrire une valeur inattendue en base et de renvoyer quelqu'un vers un autre site (redirection ouverte).
 - **Lien** : US03, C2, ENF-27, R1 §2 (formulaires : jeton CSRF sur chaque formulaire) et §6 (cookie SameSite=Lax), D-24, D-40.
 - **Auteur** : Woodkens
+
+> **Relecture avant push — 27/11/2026** : bilan R3, langue du profil (US03) et D-45 relus par William Matondo Ngongo et Woodkens Guervil avant le push (6 commits, `git log 7680573..ea96b00`).
