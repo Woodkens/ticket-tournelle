@@ -307,3 +307,12 @@ Binôme : William Matondo Ngongo · Woodkens Guervil. Une entrée par choix nota
 - **Justification** : le filtre reste utile pour que la validation ne propose pas de supprimer une table sans entité, et le bundle de migrations cache lui-même son carnet pendant `doctrine:schema:validate`. L'échec s'est produit avant toute modification : aucune migration n'a été rejouée ni appliquée à moitié.
 - **Lien** : D-16, D-22, D-06, `config/packages/doctrine.yaml`.
 - **Auteur** : binôme
+
+### D-35 — Mise à jour de sécurité : Symfony 7.4.24 et Twig 3.31.1
+- **Date** : 27/11/2026
+- **Contexte** : `composer audit` signalait 24 avis publiés le 25/11/2026 sur 9 paquets, dont CVE-2026-133753 (stratégie de décision « unanime »), CVE-2026-133745 et CVE-2026-134790 (redirections vers un autre serveur), CVE-2026-133746 et CVE-2026-133754 (génération d'URL), CVE-2026-133751 et CVE-2026-133755 (`require_tls` du mailer) et CVE-2026-133771 (échappement Twig).
+- **Options étudiées** : attendre la fin du projet ; mettre à jour toutes les dépendances ; ne mettre à jour que Symfony et Twig, en versions corrigées.
+- **Choix** : 35 paquets Symfony en 7.4.24 et Twig en 3.31.1, sans paquet ajouté ni retiré et `composer.json` inchangé ; exposition vérifiée avis par avis (configuration, comparaison du code, essais réels) : aucun avis n'était exploitable chez nous, et un défaut indépendant a été trouvé (l'en-tête `Host` n'est pas contrôlé, ce qui permet d'empoisonner le lien de réinitialisation), à corriger séparément.
+- **Justification** : une version de correctif ne change pas le comportement de l'application, et les 197 tests le confirment ; Twig passe d'une version mineure parce qu'aucune 3.30.x corrigée n'existe. Ne pas être exposé aujourd'hui ne suffit pas : la configuration évoluera (relais SMTP, proxy), et ENF-23 exige 0 vulnérabilité connue à la livraison.
+- **Lien** : ENF-23, ENF-22, R1 §2 (dépendances tierces), D-05, H6. Détail et preuves : `docs/recette/mise-a-jour-securite-2026-11.md`.
+- **Auteur** : William
