@@ -1,0 +1,10 @@
+# Ticket'Tournelle — réglages MariaDB du SERVEUR de production (R1 §2, C3, P05).
+# Copié dans /etc/mysql/mariadb.conf.d/60-tickettournelle.cnf (voir docs/installation-vm.md, étape 3).
+# Lu après 50-server.cnf, il a donc le dernier mot.
+[mariadbd]
+# Écoute sur l'adresse locale seulement : la base est invisible depuis le réseau, même si le pare-feu s'ouvrait.
+bind-address = 127.0.0.1
+# Les comptes sont reconnus par adresse (127.0.0.1 ou socket local), jamais par un nom résolu par DNS.
+skip-name-resolve
+# Interdit LOAD DATA LOCAL : un client ne peut pas faire lire un fichier du serveur par la base.
+local-infile = 0
