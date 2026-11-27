@@ -9,11 +9,11 @@ ENF-21, ENF-24 (remise en service en moins d'une demi-journée). Décision : D-4
 | Champ | Valeur |
 | --- | --- |
 | Binôme | William Matondo Ngongo · Woodkens Guervil |
-| Date du test | *à compléter* |
-| Testeur | *à compléter* |
-| Machine | *à compléter* (poste de développement WSL2 / serveur du lycée) |
-| Version de l'application (commit) | *à compléter : `git log --oneline -1`* |
-| Sauvegarde restaurée | *à compléter : nom du fichier `tickettournelle-AAAAMMJJ-HHMMSS.tar.age`* |
+| Date du test | 27/11/2026 (sauvegarde faite à 15 h 32, heure de Paris) |
+| Testeur | Woodkens Guervil |
+| Machine | poste de développement (WSL2, Debian 13) |
+| Version de l'application (commit) | `db32253` (branche `feature/s8`), code identique à la fusion `79fdcd8` dans `main` |
+| Sauvegarde restaurée | `tickettournelle-20261127-153207.tar.age` |
 
 ## 1. Ce qui est vérifié
 
@@ -66,14 +66,14 @@ Le script n'écrase **jamais** la vraie base ni les vraies pièces jointes : il 
 
 | Mesure | Attendu (manifeste) | Retrouvé | Conforme |
 | --- | --- | --- | --- |
-| Empreinte du fichier chiffré | identique | *à compléter* | ☐ |
-| Empreintes des fichiers de la sauvegarde | toutes identiques | *à compléter* | ☐ |
-| Tickets | *à compléter* | *à compléter* | ☐ |
-| Comptes | *à compléter* | *à compléter* | ☐ |
-| Pièces jointes (avec empreinte identique) | *à compléter* | *à compléter* | ☐ |
-| Lignes du journal d'audit | *à compléter* | *à compléter* | ☐ |
-| Contrôles en échec | 0 | *à compléter* | ☐ |
-| **Durée totale** | moins d'une demi-journée (ENF-24) | *à compléter* s | ☐ |
+| Empreinte du fichier chiffré | identique | identique | ☑ |
+| Empreintes des fichiers de la sauvegarde | toutes identiques | toutes identiques | ☑ |
+| Tickets | 5 | 5 | ☑ |
+| Comptes | 12 | 12 | ☑ |
+| Pièces jointes (avec empreinte identique) | 1 | 1 | ☑ |
+| Lignes du journal d'audit | 79 | 79 | ☑ |
+| Contrôles en échec | 0 | 0 | ☑ |
+| **Durée totale** | moins d'une demi-journée (ENF-24) | 2 s | ☑ |
 
 > **Capture 1** — la sauvegarde (étape 1) et le contenu de la destination (étape 2).
 >
@@ -83,7 +83,15 @@ Le script n'écrase **jamais** la vraie base ni les vraies pièces jointes : il 
 >
 > *[insérer la capture ici]*
 
-**Conclusion** : *à compléter.*
+**Contrôle complémentaire (ENF-30, D-37)** : `exiftool -r uploads` ne trouve aucune donnée GPS dans les pièces
+jointes du poste. La photo envoyée a bien perdu ses métadonnées EXIF au ré-encodage.
+
+**Conclusion** : **conforme**. La sauvegarde `tickettournelle-20261127-153207.tar.age` a été déchiffrée avec la
+clé privée, puis restaurée sur une base vide en 2 s. Tout ce qu'annonçait le manifeste a été retrouvé : 5 tickets,
+12 comptes, 79 lignes du journal, et 1 pièce jointe dont l'empreinte correspond à celle enregistrée en base. Aucun
+contrôle n'a échoué. Le test a été fait sur le poste de développement, où la destination est sur le même disque
+que la base (ce n'est autorisé qu'en dev). Sur le serveur du lycée, il sera rejoué avec une destination séparée
+(`docs/exploitation.md`). Les captures 1 et 2 sont à insérer aux emplacements prévus.
 
 ## 4. Pour l'oral
 
