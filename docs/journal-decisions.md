@@ -437,3 +437,20 @@ Binôme : William Matondo Ngongo · Woodkens Guervil. Une entrée par choix nota
 - **Justification** : c'est le scénario réel d'un sinistre (serveur perdu, restauration sur une autre machine), donc le test prouve ce qui servira vraiment. Un serveur compromis ne voit jamais la clé, si bien que ses sauvegardes restent illisibles pour l'attaquant, même pendant un test.
 - **Lien** : D-43, ENF-19, ENF-21, RR-01, `docs/exploitation.md` §12.4, `docs/recette/test-restauration.md`, `docs/installation-vm.md` (P10).
 - **Auteur** : Woodkens
+
+### D-48 — Restauration après sinistre par un flux déchiffré sur le PC et envoyé dans le tunnel SSH
+- **Date** : 27/11/2026
+- **Contexte** : le §14 d'`exploitation.md` restaurait la production à partir d'une archive déchiffrée sur le serveur, ce qui demandait d'y apporter la clé privée (contraire à D-43 et D-47) et laissait `base.sql` en clair dans `/var/tmp`.
+- **Options étudiées** : apporter la clé privée sur le serveur le temps de la restauration ; déchiffrer sur le PC puis copier les fichiers en clair sur le serveur ; déchiffrer sur le PC et envoyer le flux directement dans le tunnel SSH vers un script qui restaure en le lisant.
+- **Choix** :
+  - Sur le PC : `age -d … | ssh woodkens@serveur "sudo -k -S -p '' …/restaurer-depuis-flux.sh"`. Le mot de passe sudo, saisi en caché, part en première ligne du flux.
+  - Sur le serveur, le script :
+    - n'accepte que les noms produits par `sauvegarde.sh` (liste fermée, ni `..` ni autre fichier) ;
+    - lit le manifeste sans jamais l'exécuter, et vérifie toutes les empreintes avant de toucher à la base ;
+    - garde `base.sql` en mémoire vive et écrit les pièces jointes directement à leur place définitive ;
+    - refuse une base qui contient des tickets sans `--remplacer` ;
+    - met de côté les anciennes tables (`RENAME TABLE`) et l'ancien dossier des pièces jointes au lieu de les effacer.
+  - L'option `--verifier-seulement` contrôle une archive sans rien restaurer.
+- **Justification** : la clé ne touche jamais le serveur, et les données en clair ne transitent que dans le tunnel SSH chiffré, sans copie intermédiaire sur un disque : un serveur compromis ne voit ni la clé ni les anciennes sauvegardes. Rien n'étant effacé, une restauration ratée se défait, et une archive piégée (fabriquée avec la clé publique, qui n'est pas secrète) ne peut ni écrire hors de ses dossiers ni faire exécuter une commande.
+- **Lien** : D-43, D-47, ENF-19, ENF-21, R1 §4, `docs/exploitation.md` §14, `deploy/prod/restaurer-depuis-flux.sh`.
+- **Auteur** : Woodkens

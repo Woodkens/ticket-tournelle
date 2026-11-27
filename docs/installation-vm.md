@@ -730,7 +730,8 @@ sudo journalctl -t tickettournelle-sauvegarde --since yesterday
 
 La clé privée ne va **jamais** sur la VM, même en mémoire vive (D-43, D-47). On copie l'archive chiffrée sur le PC,
 et on restaure sur le poste de développement, avec la clé qui reste sur le PC. C'est le scénario réel d'un
-sinistre : le serveur est perdu, et la restauration se fait sur une autre machine.
+sinistre : le serveur est perdu, et la restauration se fait sur une autre machine. Pour remettre ensuite la VM
+elle-même en service à partir d'une sauvegarde, sans que la clé y passe : `docs/exploitation.md` §14 (D-48).
 
 **[VM]** Faire une sauvegarde fraîche, et noter le nom du fichier affiché :
 
