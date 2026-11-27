@@ -27,7 +27,7 @@ Huit actifs sont retenus, répartis sur les cinq catégories. DICP : Disponibili
 
 ## Section 2 — Analyse de la surface d'attaque
 
-Douze points d'entrée sont recensés ; l'objectif est qu'un seul port (443) reste joignable par les utilisateurs.
+Treize points d'entrée sont recensés ; l'objectif est qu'un seul port (443) reste joignable par les utilisateurs.
 
 | Élément exposé | Pourquoi il augmente la surface | Mesure de réduction envisagée |
 | --- | --- | --- |
@@ -43,6 +43,7 @@ Douze points d'entrée sont recensés ; l'objectif est qu'un seul port (443) res
 | Sauvegardes de la base | Une sauvegarde est une copie complète des données : volée, c'est une fuite totale. | Stockage sur un support séparé, lisible par root seulement, chiffrement, rétention limitée. |
 | Pages d'erreur et mode debug | Le debug affiche chemins, versions et variables : une carte pour l'attaquant. | APP\_ENV=prod et debug désactivé, pages d'erreur génériques, versions Nginx/PHP masquées (server\_tokens off, expose\_php Off). |
 | Notifications e-mail | Le contenu d'un ticket part hors de l'application ; un faux e-mail peut imiter le portail. | E-mail minimal (numéro, statut, lien) sans détail sensible, envoi par le relais SMTP de l'établissement en TLS. |
+| En-tête Host de la requête (ajouté en S7) | Le nom du site envoyé par le navigateur sert à construire les liens : un faux nom peut faire envoyer un vrai e-mail de réinitialisation dont le lien livre le jeton à un attaquant. | Liste des noms autorisés dans Symfony (trusted_hosts, réglée par variable d'environnement), serveur Nginx par défaut qui rejette les noms inconnus, tests automatiques (D-36). |
 
 ## Section 3 — Scénarios de risque
 
