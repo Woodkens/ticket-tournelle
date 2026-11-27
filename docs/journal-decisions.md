@@ -399,3 +399,18 @@ Binôme : William Matondo Ngongo · Woodkens Guervil. Une entrée par choix nota
 - **Auteur** : binôme
 
 > **Relecture avant push — 27/11/2026** : S8 relue par William Matondo Ngongo et Woodkens Guervil avant le push (13 commits, `git log origin/main..df959a1`).
+
+### D-45 — Langue du profil enregistrée par le sélecteur FR/EN, en POST avec jeton CSRF
+- **Date** : 27/11/2026
+- **Contexte** : le bilan R3 a classé US03 en partielle, car la langue du profil était fixée à la création du compte et le sélecteur FR/EN changeait seulement l'adresse de la page, sans rien enregistrer.
+- **Options étudiées** : garder la limite et l'expliquer au MOA ; un lien GET `?langue=en` qui enregistre le choix ; un petit formulaire POST avec jeton CSRF pour un compte connecté, et de simples liens pour un visiteur.
+- **Choix** :
+  - Compte connecté : chaque langue est un bouton qui envoie un POST vers `/{_locale}/compte/langue`, avec un jeton CSRF.
+  - Langue : la valeur doit faire partie de la liste fermée de l'énumération `Langue` (`fr`, `en`). Toute autre valeur répond 400 et rien n'est enregistré.
+  - Retour sur la page de départ : `CheminLocalise` n'accepte qu'une adresse du site qui commence par `/fr` ou `/en`. Sinon, on revient à l'accueil.
+  - Journal : le changement est journalisé (`LANGUAGE_CHANGED`, « fr > en »).
+  - À la connexion : la page gardée par Symfony est réécrite dans la langue du profil, pour tout compte, administrateurs compris (code TOTP).
+  - Visiteur : il garde de simples liens, rien n'est enregistré.
+- **Justification** : une requête GET qui modifie une donnée peut être déclenchée à l'insu de la personne par une image ou un lien piégé, et le cookie SameSite=Lax ne bloque pas ce cas. Le POST avec jeton l'empêche. La liste fermée et le retour limité aux pages du site évitent d'écrire une valeur inattendue en base et de renvoyer quelqu'un vers un autre site (redirection ouverte).
+- **Lien** : US03, C2, ENF-27, R1 §2 (formulaires : jeton CSRF sur chaque formulaire) et §6 (cookie SameSite=Lax), D-24, D-40.
+- **Auteur** : Woodkens
