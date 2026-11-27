@@ -10,7 +10,7 @@
 **Sources**
 
 - Dans le dépôt :
-  - `docs/journal-decisions.md` (décisions D-01 à D-45) ;
+  - `docs/journal-decisions.md` (décisions D-01 à D-49) ;
   - l'historique de `main` ;
   - `docs/recette/` : test IDOR, mise à jour de sécurité de novembre, test de restauration ;
   - les tests automatiques de `tests/`.
@@ -23,8 +23,8 @@
 
 - Objectifs : 21 user stories et 9 contraintes du MOA.
 - Atteints : 20 user stories sur 21 et 6 contraintes sur 9 (dont C4, atteinte sur le poste de développement).
-- Historique : 45 décisions consignées.
-- Contrôles : 278 tests automatiques au vert, `composer audit` sans avis, gitleaks sans fuite.
+- Historique : 49 décisions consignées.
+- Contrôles : 285 tests automatiques au vert, `composer audit` sans avis, gitleaks sans fuite.
 
 Légende des statuts :
 

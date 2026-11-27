@@ -465,3 +465,11 @@ Binôme : William Matondo Ngongo · Woodkens Guervil. Une entrée par choix nota
 - **Auteur** : Woodkens
 
 > **Relecture avant push — 28/11/2026** : serveur de démonstration sur VM, scripts de production, restauration par flux et manifeste lu (D-46 à D-49) relus par William Matondo Ngongo et Woodkens Guervil avant le push (15 commits, `git log a67d345^..2e8f07d`).
+>
+> **Correction — 28/11/2026** : la ligne ci-dessus est inexacte, elle est gardée telle quelle pour la trace. Les 15 commits (`git log a67d345^..2e8f07d`) ont été poussés à 00 h 07, **avant** la relecture, avec `69560a0` qui contient cette ligne. Woodkens Guervil les a relus **après** le push, de 00 h 09 à 00 h 14 :
+> - absence d'`eval` ;
+> - nettoyage de la copie en clair ;
+> - ciblage des `rm -rf` ;
+> - tests `ManifesteJamaisExecuteTest` et `RestaurationSansCopieEnClairTest` passés.
+>
+> Il n'a trouvé aucun problème. **La relecture de William Matondo Ngongo reste à faire** : elle sera notée ici, datée, quand elle aura eu lieu.
