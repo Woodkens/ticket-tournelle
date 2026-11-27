@@ -48,9 +48,12 @@
                         {% endif %}
                     {% endblock %}
 
-                    {# Sélecteur de langue : même page dans l'autre langue quand c'est possible, sinon l'accueil #}
+                    {# Sélecteur de langue : même page dans l'autre langue quand c'est possible, sinon l'accueil.
+                       Compte connecté : un bouton en POST avec jeton CSRF, car le choix est enregistré dans le profil (D-45).
+                       Visiteur : un simple lien, rien n'est enregistré. #}
                     {% set route_courante = app.current_route %}
                     {% set parametres_courants = app.current_route_parameters %}
+                    {% set enregistrer_langue = is_granted('IS_AUTHENTICATED_FULLY') %}
                     <ul class="nav tt-langues" aria-label="{{ 'nav.language'|trans }}">
                         {% for locale in ['fr', 'en'] %}
                             {% if route_courante and parametres_courants._locale is defined %}
@@ -59,13 +62,27 @@
                                 {% set lien = path('app_home', {_locale: locale}) %}
                             {% endif %}
                             <li class="nav-item">
-                                <a class="nav-link{{ app.request.locale == locale ? ' active' }}"
-                                   href="{{ lien }}"
-                                   hreflang="{{ locale }}"
-                                   lang="{{ locale }}"
-                                   {% if app.request.locale == locale %}aria-current="true"{% endif %}>
-                                    {{- ('nav.locale.' ~ locale)|trans -}}
-                                </a>
+                                {% if enregistrer_langue %}
+                                    <form method="post" action="{{ path('app_compte_langue') }}" class="m-0">
+                                        <input type="hidden" name="_csrf_token" value="{{ csrf_token('langue') }}">
+                                        <input type="hidden" name="langue" value="{{ locale }}">
+                                        <input type="hidden" name="retour" value="{{ lien }}">
+                                        <button type="submit"
+                                                class="nav-link btn btn-link{{ app.request.locale == locale ? ' active' }}"
+                                                lang="{{ locale }}"
+                                                {% if app.request.locale == locale %}aria-current="true"{% endif %}>
+                                            {{- ('nav.locale.' ~ locale)|trans -}}
+                                        </button>
+                                    </form>
+                                {% else %}
+                                    <a class="nav-link{{ app.request.locale == locale ? ' active' }}"
+                                       href="{{ lien }}"
+                                       hreflang="{{ locale }}"
+                                       lang="{{ locale }}"
+                                       {% if app.request.locale == locale %}aria-current="true"{% endif %}>
+                                        {{- ('nav.locale.' ~ locale)|trans -}}
+                                    </a>
+                                {% endif %}
                             </li>
                         {% endfor %}
                     </ul>

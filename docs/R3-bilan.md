@@ -4,14 +4,14 @@
 | --- | --- |
 | Binôme | William Matondo Ngongo · Woodkens Guervil |
 | Date | 27/11/2026 (fin de la S8) |
-| Version décrite | `main` au commit `7680573`, poussé sur `origin/main` après relecture du binôme (D-44) |
+| Version décrite | `main` après la fusion de `feature/langue-profil` (D-45), à relire en binôme avant le push (D-44) |
 | Référentiel | Cahier des charges V1.2 : user stories §1.1, contraintes du MOA §11 |
 
 **Sources**
 
 - Dans le dépôt :
-  - `docs/journal-decisions.md` (décisions D-01 à D-44) ;
-  - l'historique de `main` (73 commits) ;
+  - `docs/journal-decisions.md` (décisions D-01 à D-45) ;
+  - l'historique de `main` (78 commits) ;
   - `docs/recette/` : test IDOR, mise à jour de sécurité de novembre, test de restauration ;
   - les tests automatiques de `tests/`.
 - En ligne, hors du dépôt :
@@ -22,9 +22,9 @@
 **En chiffres**
 
 - Objectifs : 21 user stories et 9 contraintes du MOA.
-- Atteints : 19 user stories sur 21 et 6 contraintes sur 9 (dont C4, atteinte sur le poste de développement).
-- Historique : 44 décisions consignées, 73 commits sur `main`.
-- Contrôles : 258 tests automatiques au vert, `composer audit` sans avis, gitleaks sans fuite.
+- Atteints : 20 user stories sur 21 et 6 contraintes sur 9 (dont C4, atteinte sur le poste de développement).
+- Historique : 45 décisions consignées, 78 commits sur `main`.
+- Contrôles : 278 tests automatiques au vert, `composer audit` sans avis, gitleaks sans fuite.
 
 Légende des statuts :
 
@@ -42,7 +42,7 @@ Les tests cités se lancent avec `php bin/phpunit <fichier>`.
 | --- | --- | --- | --- | --- |
 | US01 | Déclarer un incident en quelques champs | Atteint | `TicketsParLInterfaceTest::testDeclarerUnTicket`, `testLaSaisieEstValideeParLeServeur` | `fcec832`, `c948ec9` · D-28 |
 | US02 | Suivre l'état de ses demandes | Atteint | `TicketsParLInterfaceTest::testMesTickets` | `c948ec9` |
-| US03 | Consulter l'interface en anglais | **Partiel** | `TraductionsTest` (18 pages en anglais), `ConnexionTest::testConnexionDansLaLangueDuProfil` | `fe32e52`, `fab9248`, `69c4356` · D-24, D-40 |
+| US03 | Consulter l'interface en anglais, langue mémorisée dans le profil | Atteint | `LangueProfilTest::testLaLangueChoisieEstEnregistreeEtRetrouveeApresReconnexion`, `testUneLangueHorsListeEstRefusee`, `testUneRequeteSansJetonCsrfValideEstRefusee` ; `CheminLocaliseTest`, `TraductionsTest` (18 pages en anglais) | `fe32e52`, `69c4356`, `62815ed` · D-24, D-40, D-45 |
 | US04 | Voir les tickets non assignés triés par priorité | Atteint | `TicketsParLInterfaceTest::testTableauDeBordTechnicien` | `c948ec9` · D-33 |
 | US05 | Changer le statut, commenter, prévenir le demandeur | Atteint | `TicketsParLInterfaceTest::testCycleDeVieCompletParLInterface`, `NotificationsTicketTest::testEmailMinimalAuDeclarantAChaqueChangementDeStatut` | `fcec832`, `e527dbe` · D-28, D-30 |
 | US06 | Créer et désactiver des comptes | Atteint | `ComptesAdminTest`, `ImportAdminTest`, `ActivationTest` | `bf4d4e6`, `9b75dc1`, `2ad52f0` · D-20, D-25 |
@@ -62,22 +62,23 @@ Les tests cités se lancent avec `php bin/phpunit <fichier>`.
 | US20 | Code TOTP après le mot de passe administrateur | Atteint | `DoubleAuthentificationTest`, `ChiffreurTotpTest` | `50ed5cc` · D-07, D-21 |
 | US21 | Exporter les indicateurs en CSV ou PDF | **Partiel** | `IndicateursTest`, `CsvSecuriseTest` | `34c1be7` · D-38 |
 
-Ce qui manque pour les deux user stories partielles :
+Ce qui manque pour la user story partielle :
 
-- **US03** : l'interface, les e-mails et les référentiels sont bilingues, et la langue du profil est appliquée à la
-  connexion et dans les e-mails. Mais cette langue est fixée à la création du compte (par l'administrateur ou par
-  l'import CSV). Le sélecteur FR/EN change la langue de la page sans l'enregistrer dans le profil, et aucun
-  écran ne permet de la modifier ensuite.
 - **US21** : l'export CSV est fait, et les formules sont neutralisées. Le PDF passe par « Imprimer → Enregistrer
   en PDF » du navigateur, avec une feuille de style prévue pour l'impression : l'application ne génère pas
   elle-même de PDF.
+
+**US03**, d'abord classée partielle, a été corrigée avant la clôture (D-45). Un compte connecté qui choisit FR ou
+EN enregistre ce choix dans son profil (POST avec jeton CSRF, liste fermée `fr` | `en`). Il le retrouve à sa
+prochaine connexion, y compris sur une page demandée avant de se connecter. Pour un visiteur, le sélecteur change
+seulement la page.
 
 ### 1.2 Contraintes du MOA (CdC §11)
 
 | N° | Contrainte | Statut | Preuve |
 | --- | --- | --- | --- |
 | C1 | Comptes nominatifs | Atteint | `ComptesAdminTest`, `ImportAdminTest`, `ActivationTest`, `AucuneSuppressionTest` · `bf4d4e6`, `9b75dc1` · D-20, D-25 |
-| C2 | Interface bilingue | Atteint | `TraductionsTest` (mêmes clés en fr et en en, 18 pages affichées en anglais), e-mails dans la langue du profil (`NotificationsTicketTest::testEmailDansLaLangueDuDeclarant`) · `69c4356` · D-24, D-40. Limite : voir US03 |
+| C2 | Interface bilingue | Atteint | `TraductionsTest` (mêmes clés en fr et en en, 18 pages affichées en anglais), e-mails dans la langue du profil (`NotificationsTicketTest::testEmailDansLaLangueDuDeclarant`) · `69c4356`, `62815ed` · D-24, D-40, D-45 |
 | C3 | Hébergement interne | **Partiel** | Prêt et essayé sur le poste de développement : modèles Nginx et PHP-FPM de production, pool dédié, journaux, sauvegarde (`deploy/`, `docs/exploitation.md`, `e19ff30`). Installation sur le serveur du lycée : §3 |
 | C4 | Sécurité selon les bonnes pratiques, avec preuves | Atteint (poste de dev) | R4 : mesures M01 à M42, captures 1 à 35 en annexe ; `docs/recette/test-idor.md`, `mise-a-jour-securite-2026-11.md`, `test-restauration.md`. Les mesures P01 à P11 restent à prouver au lycée (§3) |
 | C5 | Comptes administrateurs nominatifs, distincts, TOTP, journalisés | Atteint | `DoubleAuthentificationTest`, `ConventionEmailAdminTest`, `JournalAdminTest` · `50ed5cc`, `82da15d` · D-15, D-19, D-21 |
@@ -135,5 +136,5 @@ service (S10).
   C'est un risque résiduel noté pour le R5 (`docs/exploitation.md` §15).
 - **ENF-25 (H2)** : faire le test de charge simple prévu en S9 (pages en moins de 2 s avec 50 utilisateurs connectés).
 - **C8** : ajouter l'adresse du portail dans la Documentation utilisateur, une fois le serveur installé.
-- **US03 et US21** : les limites décrites au §1.1 sont à présenter au MOA, qui dira s'il faut les traiter avant la mise
-  en service.
+- **US21** : la limite décrite au §1.1 (PDF par l'impression du navigateur) est à présenter au MOA, qui dira s'il faut
+  la traiter avant la mise en service.

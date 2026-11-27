@@ -38,6 +38,8 @@ enum ActionAudit: string
     case ImportComptes = 'USERS_IMPORTED';
     case ReinitialisationDemandee = 'PASSWORD_RESET_REQUESTED';
     case ReinitialisationFaite = 'PASSWORD_RESET_DONE';
+    /** Le titulaire a changé la langue de son profil avec le sélecteur FR/EN (US03, D-45). */
+    case LangueChangee = 'LANGUAGE_CHANGED';
 
     // ----- Tickets et référentiels (S7) -----
     /** La priorité suggérée a été ajustée par un technicien ou un administrateur (CdC §4.2). */

@@ -13,12 +13,12 @@ use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInt
 
 /**
  * Enrôlement TOTP forcé (C5) : un administrateur qui n'a pas encore activé sa double authentification
- * n'a accès à RIEN d'autre que l'écran d'enrôlement (et la déconnexion).
+ * n'a accès à RIEN d'autre que l'écran d'enrôlement, la déconnexion et le choix de sa langue (D-45).
  * Quelle que soit la page demandée, il est ramené à l'enrôlement.
  */
 final class EnrolementTotpSubscriber implements EventSubscriberInterface
 {
-    private const ROUTES_PERMISES = ['app_2fa_enrolement', 'app_2fa_qr', 'app_logout'];
+    private const ROUTES_PERMISES = ['app_2fa_enrolement', 'app_2fa_qr', 'app_logout', 'app_compte_langue'];
 
     public function __construct(
         private readonly TokenStorageInterface $tokenStorage,
