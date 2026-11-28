@@ -1,6 +1,6 @@
-# Recette — Test de restauration d'une sauvegarde
+# Rapport de test de restauration · Ticket'Tournelle
 
-Preuve pour le jalon **S8** (« rapport de test de restauration ») et le rapport **R4**. Exigences : ENF-18 à
+Livrable du jalon bloquant **S8** (« Rapport de test de restauration »), repris comme preuve dans le rapport **R4**. Exigences : ENF-18 à
 ENF-21, ENF-24 (remise en service en moins d'une demi-journée). Décision : D-43.
 
 > Une sauvegarde jamais restaurée ne prouve rien. Ce test restaure une vraie sauvegarde sur une base **vide**,

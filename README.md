@@ -38,7 +38,7 @@ git push -u origin main
 - **Relecture croisée par le binôme de tout ce qui part sur `origin/main`, avant chaque push** (D-44). Le push
   est toujours lancé par un membre du binôme, jamais par un outil. Il ne part qu'une fois les deux membres
   d'accord.
-- **Trace** : chaque relecture est notée par une ligne datée dans `docs/journal-decisions.md`, par exemple
+- **Trace** : chaque relecture est notée par une ligne datée dans `docs/R3-journal-decisions-cyber.md`, par exemple
   « S8 relue par William Matondo Ngongo et Woodkens Guervil avant le push ». La liste à relire s'obtient avec
   `git log --oneline origin/main..main` (et `git diff origin/main..main` pour le détail).
 - **État** : la protection de branche GitHub n'est pas disponible sur un dépôt privé d'un compte gratuit. La
@@ -436,7 +436,7 @@ sudo deploy/commun/create-backup-account.sh && sudo deploy/commun/install-sauveg
 sudo /usr/local/sbin/tickettournelle-sauvegarde
 ```
 
-  Test de restauration : `docs/recette/test-restauration.md`. Installation du serveur interne : `docs/installation-vm.md` ;
+  Test de restauration : `docs/recette/rapport-test-restauration.md`. Installation du serveur interne : `docs/installation-vm.md` ;
   pour un futur serveur du lycée : `docs/exploitation.md`.
 
 ### C.8 Vérifications (à relancer après chaque modification)

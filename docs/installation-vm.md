@@ -899,7 +899,7 @@ cd ~/ticket-tournelle && sudo deploy/commun/restauration.sh ~/restauration-vm/ti
 
 Attendu : `[OK]` à chaque contrôle, puis le rapport. Le nombre de tickets, de comptes, de pièces jointes et de
 lignes du journal doit être égal à celui du manifeste, et la ligne « Contrôles en échec : 0 » doit apparaître.
-Recopier le rapport dans `docs/recette/test-restauration.md`, en indiquant « sauvegarde de la VM, restaurée sur le
+Recopier le rapport dans `docs/recette/rapport-test-restauration.md`, en indiquant « sauvegarde de la VM, restaurée sur le
 poste de développement ».
 
 **[WSL]** Une fois le rapport recopié, supprimer la base de test (copie de test, pas des données de production),

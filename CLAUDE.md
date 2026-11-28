@@ -9,7 +9,7 @@
 ## Documents de référence (à lire avant toute nouvelle fonctionnalité)
 - `docs/cahier-des-charges-V1.2.md` : besoins, user stories, matrice des droits (§2.1), cycle de vie des 8 statuts (§3), catégories et priorités (§4), MCD/MLD (§6), stack (§7), planning (§8).
 - `docs/R1-volet-securite.md` : actifs, surface d'attaque, scénarios de risque, mesures de sécurité.
-- `docs/R2-exigences-non-fonctionnelles.md` : exigences ENF-01 à ENF-32 et leur vérification.
+- `docs/R2-fiche-exigences-non-fonctionnelles.md` : exigences ENF-01 à ENF-32 et leur vérification.
 - `docs/ticket_tournelle_mpd.sql` : schéma physique de référence (tables, contraintes, index, droits SQL).
 - Ne pas s'écarter de ces documents sans le signaler. Tout écart = une entrée dans le journal de décisions + la mise à jour du document concerné.
 
@@ -45,7 +45,7 @@
 - Interface et e-mails en français et en anglais : aucun texte écrit en dur, tout passe par `translations/`.
 
 ## Journal de décisions (rendu R3)
-- Après chaque choix technique ou cyber notable (bibliothèque, configuration de sécurité, modèle de données, problème contourné), ajouter une entrée dans `docs/journal-decisions.md` avec la skill `/decision`.
+- Après chaque choix technique ou cyber notable (bibliothèque, configuration de sécurité, modèle de données, problème contourné), ajouter une entrée dans `docs/R3-journal-decisions-cyber.md` avec la skill `/decision`.
 
 ## Commandes du projet
 - Le projet vit dans `~/ticket-tournelle` sous WSL2 / Debian 13 (pas sous Windows). Installation complète : `README.md`.

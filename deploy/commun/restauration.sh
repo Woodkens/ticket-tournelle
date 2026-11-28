@@ -4,7 +4,7 @@
 #   base cible par défaut : tickettournelle_restauration (son nom doit finir par « _restauration »)
 #
 # Le script ne touche JAMAIS la vraie base ni les vraies pièces jointes : il restaure dans une base à part, vérifie
-# tout et affiche le rapport à recopier dans docs/recette/test-restauration.md. Une vraie restauration après sinistre
+# tout et affiche le rapport à recopier dans docs/recette/rapport-test-restauration.md. Une vraie restauration après sinistre
 # suit docs/exploitation.md §14.
 #
 # La copie en clair extraite de l'archive (/var/tmp/tickettournelle-restauration.XXXXXX) est TOUJOURS effacée par le
@@ -99,7 +99,7 @@ done < <(mariadb -N -B -e "SELECT chemin, empreinte FROM \`$CIBLE\`.piece_jointe
 
 DUREE=$(( $(date +%s) - DEBUT ))
 echo
-echo "== Rapport (à recopier dans docs/recette/test-restauration.md)"
+echo "== Rapport (à recopier dans docs/recette/rapport-test-restauration.md)"
 echo "  Sauvegarde         : $(basename "$ARCHIVE") (faite le $date)"
 echo "  Durée totale       : ${DUREE} s"
 echo "  Tickets            : $(compter ticket) / ${tickets}"
