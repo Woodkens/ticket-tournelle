@@ -53,7 +53,8 @@ Format `type(portée): description` en français. Types : `feat`, `fix`, `sec`, 
 
 ## B. Poste de développement : WSL2 + Debian 13 (D-04)
 
-Même pile que le futur serveur : tout vient des dépôts officiels Debian (ENF-22).
+Même pile que le serveur interne (machine virtuelle Debian 13, `docs/installation-vm.md`) : tout vient des dépôts
+officiels Debian (ENF-22).
 
 ### B.1 Installer Debian dans WSL2 (PowerShell Windows)
 
@@ -185,12 +186,13 @@ Ce que fait le script :
   connexion coupée (444) en HTTP, négociation TLS refusée ou `421` en HTTPS.
 
 Le même contrôle existe côté Symfony : `framework.trusted_hosts` lit la variable `TRUSTED_HOSTS`
-(`^localhost$` dans `.env`). **Sur le serveur du lycée**, régler dans `.env.local` le vrai nom et l'adresse des
-liens envoyés par la console (clôture automatique), sinon le site n'accepte que `localhost` :
+(`^localhost$` dans `.env`). **Sur le serveur interne** (machine virtuelle sur le poste du binôme,
+`docs/installation-vm.md`, D-51), `.env.local` règle le vrai nom et l'adresse des liens envoyés par la console
+(clôture automatique), sinon le site n'accepte que `localhost` :
 
 ```bash
-TRUSTED_HOSTS='^tickettournelle\.lycee\.example$'
-DEFAULT_URI=https://tickettournelle.lycee.example
+TRUSTED_HOSTS='^tickettournelle\.lan$'
+DEFAULT_URI=https://tickettournelle.lan
 ```
 
 Vérification après installation (attendu : `421`, la requête n'atteint pas l'application) :
@@ -329,7 +331,8 @@ php bin/console app:create-user prenom.nom+admin@exemple.fr Nom Prenom --role=RO
   72 h pour activer, 30 minutes pour réinitialiser ; seule l'empreinte du jeton est en base.
 - **E-mails** (D-24) : `MAILER_DSN=null://null` en développement, rien ne part. Pour lire un e-mail : dans la
   barre de débogage Symfony, ouvrir le profiler de la requête POST qui l'a envoyé (liste « Last 10 »),
-  onglet **E-mails**. En production, le relais SMTP du lycée se règle dans `.env.local` (H6).
+  onglet **E-mails**. Sur le serveur interne, aucun relais SMTP n'est réglé (`MAILER_DSN=null://null`, H6) ;
+  un relais se règle dans `.env.local` (`docs/exploitation.md` §8).
 - **Mots de passe courants** (ENF-02, D-23) : liste locale `config/securite/mots-de-passe-courants.txt`
   (SecLists, licence MIT, entrées de 12 caractères ou plus). Aucun appel à un service extérieur.
 - **Import CSV** (C1, D-25) : `/fr/admin/comptes/import`, colonnes `nom;prenom;email;role`. Aperçu avec les
@@ -433,7 +436,8 @@ sudo deploy/commun/create-backup-account.sh && sudo deploy/commun/install-sauveg
 sudo /usr/local/sbin/tickettournelle-sauvegarde
 ```
 
-  Test de restauration : `docs/recette/test-restauration.md`. Installation du serveur du lycée : `docs/exploitation.md`.
+  Test de restauration : `docs/recette/test-restauration.md`. Installation du serveur interne : `docs/installation-vm.md` ;
+  pour un futur serveur du lycée : `docs/exploitation.md`.
 
 ### C.8 Vérifications (à relancer après chaque modification)
 

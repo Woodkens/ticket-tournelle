@@ -79,12 +79,12 @@ seulement la page.
 | --- | --- | --- | --- |
 | C1 | Comptes nominatifs | Atteint | `ComptesAdminTest`, `ImportAdminTest`, `ActivationTest`, `AucuneSuppressionTest` · `bf4d4e6`, `9b75dc1` · D-20, D-25 |
 | C2 | Interface bilingue | Atteint | `TraductionsTest` (mêmes clés en fr et en en, 18 pages affichées en anglais), e-mails dans la langue du profil (`NotificationsTicketTest::testEmailDansLaLangueDuDeclarant`) · `69c4356`, `62815ed` · D-24, D-40, D-45 |
-| C3 | Hébergement interne | **Partiel** | Prêt et essayé sur le poste de développement : modèles Nginx et PHP-FPM de production, pool dédié, journaux, sauvegarde (`deploy/`, `docs/exploitation.md`, `e19ff30`). Installation sur le serveur du lycée : §3 |
-| C4 | Sécurité selon les bonnes pratiques, avec preuves | Atteint (poste de dev) | R4 : mesures M01 à M42, captures 1 à 35 en annexe ; `docs/recette/test-idor.md`, `mise-a-jour-securite-2026-11.md`, `test-restauration.md`. Les mesures P01 à P11 restent à prouver au lycée (§3) |
+| C3 | Hébergement interne | **Partiel** | Serveur interne installé : machine virtuelle Debian 13 sur le poste du binôme (`tickettournelle.lan`, `docs/installation-vm.md`, D-51), avec les modèles Nginx et PHP-FPM de production, le pool dédié, les journaux et la sauvegarde (`deploy/`). Il n'y a pas de serveur au lycée. Preuves P01 à P11 à recopier dans le R4 : §3 |
+| C4 | Sécurité selon les bonnes pratiques, avec preuves | Atteint (poste de dev) | R4 : mesures M01 à M42, captures 1 à 35 en annexe ; `docs/recette/test-idor.md`, `mise-a-jour-securite-2026-11.md`, `test-restauration.md`. Les mesures P01 à P11 restent à prouver sur le serveur interne (§3) |
 | C5 | Comptes administrateurs nominatifs, distincts, TOTP, journalisés | Atteint | `DoubleAuthentificationTest`, `ConventionEmailAdminTest`, `JournalAdminTest` · `50ed5cc`, `82da15d` · D-15, D-19, D-21 |
 | C6 | Pilotage Trello | Atteint | Tableau Trello partagé avec le MOA, une carte par sprint de S1 à S10 |
 | C7 | Espace collaboratif et versioning | À attester | Le versioning est vérifiable : dépôt Git, historique de `main`, relecture croisée avant chaque push (README A.2, D-44). L'espace partagé des ressources est hors du dépôt |
-| C8 | Documentation utilisateur en trois versions | **Partiel** | « Documentation utilisateur » en trois parties (professeur, personnel et direction, administrateur) ; seule l'adresse du portail manque, elle sera connue à l'installation au lycée |
+| C8 | Documentation utilisateur en trois versions | **Partiel** | « Documentation utilisateur » en trois parties (professeur, personnel et direction, administrateur) ; seule l'adresse du portail manque : celle du serveur interne, `https://tickettournelle.lan` |
 | C9 | Cadre AP : binôme, jalons, questions au MOA, hypothèses | Atteint | Hypothèses H1 à H16 (CdC §10), dont les questions au MOA H8, H14, H15, H16 ; 44 décisions signées dans le journal ; une fusion par séance (`6e65302` S5, `54a9f38` S6, `991c6ff` S7, `79fdcd8` S8) |
 
 ## 2. Décisions clés
@@ -104,7 +104,7 @@ Les dix décisions du journal qui ont le plus changé le projet, dans l'ordre ch
 | D-43 | Sauvegarde chiffrée par clé publique, restauration testée | Un serveur ou un disque de sauvegarde volé ne livre rien, et la restauration a été prouvée sur une base vide. |
 | D-44 | Relecture croisée au moment du push | La relecture du binôme a lieu là où le code devient public, et chacun peut défendre à l'oral la partie de l'autre. |
 
-## 3. Reste à faire au lycée
+## 3. Reste à faire sur le serveur interne et en recette
 
 ### 3.1 Mesures à prouver en production (R4)
 
@@ -122,8 +122,9 @@ Les dix décisions du journal qui ont le plus changé le projet, dans l'ordre ch
 | P10 | Restauration depuis le support séparé | ENF-21 |
 | P11 | Scénarios M03, M16, M17 et M26 rejoués en production | R1 §3 |
 
-La procédure d'installation qui prépare ces mesures se trouve dans `docs/exploitation.md`. Les réglages du jour J, dont
-la plage d'adresses du poste autorisé (P08), y sont listés.
+La procédure d'installation du serveur interne et la façon de prouver chaque mesure se trouvent dans
+`docs/installation-vm.md` (étape 10). Le poste autorisé de P08 y est le PC du binôme, `192.168.221.1`.
+`docs/exploitation.md` reste la procédure pour un futur serveur du lycée.
 
 ### 3.2 Recette S9 et procès-verbal
 
@@ -135,6 +136,11 @@ service (S10).
 - **H8** : le MOA doit fixer la durée de conservation de la table `journal_audit`, que l'application ne purge pas.
   C'est un risque résiduel noté pour le R5 (`docs/exploitation.md` §15).
 - **ENF-25 (H2)** : faire le test de charge simple prévu en S9 (pages en moins de 2 s avec 50 utilisateurs connectés).
-- **C8** : ajouter l'adresse du portail dans la Documentation utilisateur, une fois le serveur installé.
+- **C8** : ajouter l'adresse du serveur interne, `https://tickettournelle.lan`, dans la Documentation utilisateur.
+- **Serveur interne sur le poste du binôme (D-51)** : trois risques résiduels, à noter pour le R5.
+  - Le service ne fonctionne que lorsque ce poste est allumé (ENF-24).
+  - Le disque des sauvegardes est un second disque de la même machine physique (ENF-19).
+  - La clé privée de sauvegarde est gardée dans WSL, sur ce même poste. Un vol du poste livrerait donc à la fois les
+    sauvegardes et la clé qui les déchiffre, alors que D-43 suppose qu'elles sont séparées.
 - **US21** : la limite décrite au §1.1 (PDF par l'impression du navigateur) est à présenter au MOA, qui dira s'il faut
   la traiter avant la mise en service.
