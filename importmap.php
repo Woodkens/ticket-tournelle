@@ -22,6 +22,8 @@ return [
     '@popperjs/core' => [
         'version' => '2.11.8',
     ],
+    // Gardée ici pour que importmap:install télécharge le fichier dans assets/vendor/. Aucun module ne l'importe :
+    // elle est chargée par une balise <link> dans base.html.twig (D-50), sinon la CSP bloquerait la page.
     'bootstrap/dist/css/bootstrap.min.css' => [
         'version' => '5.3.9',
         'type' => 'css',

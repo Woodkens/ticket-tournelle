@@ -473,3 +473,16 @@ Binôme : William Matondo Ngongo · Woodkens Guervil. Une entrée par choix nota
 > - tests `ManifesteJamaisExecuteTest` et `RestaurationSansCopieEnClairTest` passés.
 >
 > Il n'a trouvé aucun problème. **La relecture de William Matondo Ngongo reste à faire** : elle sera notée ici, datée, quand elle aura eu lieu.
+
+### D-50 — Feuilles de style chargées par des balises link, jamais importées par le JavaScript
+- **Date** : 28/11/2026
+- **Contexte** : défaut VM-01 (`docs/recette/defauts-vm.md`). `app.js` importait les deux feuilles de style. AssetMapper remplaçait chaque import par un module `data:application/javascript,`, que notre CSP bloquait, et le JavaScript de la page ne tournait plus.
+- **Options étudiées** : autoriser `data:` dans `script-src` ; ajouter le paquet `symfony/asset` pour la fonction Twig `asset()` ; retirer les imports CSS et écrire les balises `<link>` avec une petite fonction Twig qui interroge AssetMapper, déjà installé.
+- **Choix** :
+  - `app.js` n'importe plus de CSS.
+  - `base.html.twig` charge Bootstrap puis nos styles par deux balises `<link>`. Leur adresse versionnée vient de la fonction `ressource()` (`src/Twig/RessourcesExtension.php`), sans nouvelle dépendance.
+  - La CSP est inchangée.
+  - `ImportCssTest` échoue si un module de `assets/` importe un CSS, si la table d'import contient le module vide, ou si `script-src` autorise `data:`.
+- **Justification** : autoriser `data:` dans `script-src` rouvrirait la porte qu'ouvre une injection de script, alors que la CSP faisait exactement son travail. Une balise `<link>` met la page en forme même sans JavaScript, et une fonction de quelques lignes évite d'ajouter un paquet pour une seule fonction.
+- **Lien** : D-17, D-41, ENF-29, R1 §4, `docs/recette/defauts-vm.md` (VM-01).
+- **Auteur** : Woodkens
