@@ -3,28 +3,29 @@
 | Champ | Valeur |
 | --- | --- |
 | Binôme | William Matondo Ngongo · Woodkens Guervil |
-| Date | 27/11/2026 (fin de la S8) |
-| Version décrite | `main` après la fusion de `feature/langue-profil` (D-45), à relire en binôme avant le push (D-44) |
+| Date | 27/11/2026 (fin de la S8), mis à jour le 28/11/2026 |
+| Version décrite | `main` au 28/11/2026, jusqu'à la décision D-51 |
 | Référentiel | Cahier des charges V1.2 : user stories §1.1, contraintes du MOA §11 |
 
 **Sources**
 
 - Dans le dépôt :
-  - `docs/journal-decisions.md` (décisions D-01 à D-49) ;
+  - `docs/journal-decisions.md` (décisions D-01 à D-51) ;
   - l'historique de `main` ;
   - `docs/recette/` : test IDOR, mise à jour de sécurité de novembre, test de restauration ;
   - les tests automatiques de `tests/`.
 - En ligne, hors du dépôt :
   - « R4 — Rapport de recette sécurité · Ticket'Tournelle » : mesures M01 à M42, 8 défauts, 35 captures en annexe ;
+    section 7 « Preuves sur le serveur interne » (P01 à P11) et annexe VM, blocs A à D ;
   - « Plan de recette » : cas F01 à F24 et S01 à S23, modèle de procès-verbal ;
   - « Documentation utilisateur » : trois parties (professeur, personnel et direction, administrateur).
 
 **En chiffres**
 
 - Objectifs : 21 user stories et 9 contraintes du MOA.
-- Atteints : 20 user stories sur 21 et 6 contraintes sur 9 (dont C4, atteinte sur le poste de développement).
-- Historique : 49 décisions consignées.
-- Contrôles : 285 tests automatiques au vert, `composer audit` sans avis, gitleaks sans fuite.
+- Atteints : 20 user stories sur 21 et 7 contraintes sur 9.
+- Historique : 51 décisions consignées.
+- Contrôles : 288 tests automatiques au vert, `composer audit` sans avis, gitleaks sans fuite.
 
 Légende des statuts :
 
@@ -79,13 +80,13 @@ seulement la page.
 | --- | --- | --- | --- |
 | C1 | Comptes nominatifs | Atteint | `ComptesAdminTest`, `ImportAdminTest`, `ActivationTest`, `AucuneSuppressionTest` · `bf4d4e6`, `9b75dc1` · D-20, D-25 |
 | C2 | Interface bilingue | Atteint | `TraductionsTest` (mêmes clés en fr et en en, 18 pages affichées en anglais), e-mails dans la langue du profil (`NotificationsTicketTest::testEmailDansLaLangueDuDeclarant`) · `69c4356`, `62815ed` · D-24, D-40, D-45 |
-| C3 | Hébergement interne | **Partiel** | Serveur interne installé : machine virtuelle Debian 13 sur le poste du binôme (`tickettournelle.lan`, `docs/installation-vm.md`, D-51), avec les modèles Nginx et PHP-FPM de production, le pool dédié, les journaux et la sauvegarde (`deploy/`). Il n'y a pas de serveur au lycée. Preuves P01 à P11 à recopier dans le R4 : §3 |
-| C4 | Sécurité selon les bonnes pratiques, avec preuves | Atteint (poste de dev) | R4 : mesures M01 à M42, captures 1 à 35 en annexe ; `docs/recette/test-idor.md`, `mise-a-jour-securite-2026-11.md`, `test-restauration.md`. Les mesures P01 à P11 restent à prouver sur le serveur interne (§3) |
+| C3 | Hébergement interne | Atteint | Serveur interne installé : machine virtuelle Debian 13 sur le poste du binôme (`tickettournelle.lan`, `docs/installation-vm.md`, D-51), avec les modèles Nginx et PHP-FPM de production, le pool dédié, les journaux et la sauvegarde (`deploy/`). Il n'y a pas de serveur au lycée. Preuves P01 à P11 faites le 28/11/2026 sur la VM : R4 en ligne, section 7 « Preuves sur le serveur interne », annexe VM, blocs A à D (§3) |
+| C4 | Sécurité selon les bonnes pratiques, avec preuves | Atteint | R4 : mesures M01 à M42 sur le poste de développement (captures 1 à 35 en annexe), puis P01 à P11 sur le serveur interne le 28/11/2026 (section 7, annexe VM, blocs A à D) ; `docs/recette/test-idor.md`, `mise-a-jour-securite-2026-11.md`, `test-restauration.md` |
 | C5 | Comptes administrateurs nominatifs, distincts, TOTP, journalisés | Atteint | `DoubleAuthentificationTest`, `ConventionEmailAdminTest`, `JournalAdminTest` · `50ed5cc`, `82da15d` · D-15, D-19, D-21 |
 | C6 | Pilotage Trello | Atteint | Tableau Trello partagé avec le MOA, une carte par sprint de S1 à S10 |
 | C7 | Espace collaboratif et versioning | À attester | Le versioning est vérifiable : dépôt Git, historique de `main`, relecture croisée avant chaque push (README A.2, D-44). L'espace partagé des ressources est hors du dépôt |
 | C8 | Documentation utilisateur en trois versions | **Partiel** | « Documentation utilisateur » en trois parties (professeur, personnel et direction, administrateur) ; seule l'adresse du portail manque : celle du serveur interne, `https://tickettournelle.lan` |
-| C9 | Cadre AP : binôme, jalons, questions au MOA, hypothèses | Atteint | Hypothèses H1 à H16 (CdC §10), dont les questions au MOA H8, H14, H15, H16 ; 44 décisions signées dans le journal ; une fusion par séance (`6e65302` S5, `54a9f38` S6, `991c6ff` S7, `79fdcd8` S8) |
+| C9 | Cadre AP : binôme, jalons, questions au MOA, hypothèses | Atteint | Hypothèses H1 à H16 (CdC §10), dont les questions au MOA H8, H14, H15, H16 ; 51 décisions signées dans le journal ; une fusion par séance (`6e65302` S5, `54a9f38` S6, `991c6ff` S7, `79fdcd8` S8) |
 
 ## 2. Décisions clés
 
@@ -104,9 +105,9 @@ Les dix décisions du journal qui ont le plus changé le projet, dans l'ordre ch
 | D-43 | Sauvegarde chiffrée par clé publique, restauration testée | Un serveur ou un disque de sauvegarde volé ne livre rien, et la restauration a été prouvée sur une base vide. |
 | D-44 | Relecture croisée au moment du push | La relecture du binôme a lieu là où le code devient public, et chacun peut défendre à l'oral la partie de l'autre. |
 
-## 3. Reste à faire sur le serveur interne et en recette
+## 3. Serveur interne et reste à faire
 
-### 3.1 Mesures à prouver en production (R4)
+### 3.1 Mesures prouvées sur le serveur interne (R4)
 
 | N° | Mesure | Exigence |
 | --- | --- | --- |
@@ -122,9 +123,10 @@ Les dix décisions du journal qui ont le plus changé le projet, dans l'ordre ch
 | P10 | Restauration depuis le support séparé | ENF-21 |
 | P11 | Scénarios M03, M16, M17 et M26 rejoués en production | R1 §3 |
 
-La procédure d'installation du serveur interne et la façon de prouver chaque mesure se trouvent dans
-`docs/installation-vm.md` (étape 10). Le poste autorisé de P08 y est le PC du binôme, `192.168.221.1`.
-`docs/exploitation.md` reste la procédure pour un futur serveur du lycée.
+Les onze mesures ont été **prouvées le 28/11/2026 sur la VM**. Les preuves sont dans le R4 en ligne : section 7
+« Preuves sur le serveur interne », et annexe VM, blocs A à D. La procédure d'installation du serveur interne et la
+façon de refaire chaque preuve se trouvent dans `docs/installation-vm.md` (étape 10). Le poste autorisé de P08 y est
+le PC du binôme, `192.168.221.1`. `docs/exploitation.md` reste la procédure pour un futur serveur du lycée.
 
 ### 3.2 Recette S9 et procès-verbal
 
@@ -140,7 +142,8 @@ service (S10).
 - **Serveur interne sur le poste du binôme (D-51)** : trois risques résiduels, à noter pour le R5.
   - Le service ne fonctionne que lorsque ce poste est allumé (ENF-24).
   - Le disque des sauvegardes est un second disque de la même machine physique (ENF-19).
-  - La clé privée de sauvegarde est gardée dans WSL, sur ce même poste. Un vol du poste livrerait donc à la fois les
-    sauvegardes et la clé qui les déchiffre, alors que D-43 suppose qu'elles sont séparées.
+  - La clé privée de sauvegarde reste sur le PC du binôme (WSL), jamais sur la VM. Un vol du poste livrerait donc à la
+    fois les sauvegardes et la clé qui les déchiffre. C'est un risque accepté pour la démonstration (RR-01 du R5) ;
+    en production, la clé est gardée sur une clé USB et sur papier uniquement (D-43).
 - **US21** : la limite décrite au §1.1 (PDF par l'impression du navigateur) est à présenter au MOA, qui dira s'il faut
   la traiter avant la mise en service.
