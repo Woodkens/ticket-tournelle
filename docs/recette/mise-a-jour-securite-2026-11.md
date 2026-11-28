@@ -69,7 +69,8 @@ risque, sans le supprimer pour les autres comptes.
 ### Correction (branche `fix/trusted-hosts`)
 
 1. **Symfony** : `framework.trusted_hosts` lit la variable `TRUSTED_HOSTS` (`config/packages/framework.yaml`).
-   Valeur `^localhost$` dans `.env` (dev et test) ; en production, le nom du serveur du lycée dans `.env.local`.
+   Valeur `^localhost$` dans `.env` (dev et test) ; en production, le nom du serveur interne
+   (`^tickettournelle\.lan$`, D-51) dans `.env.local`.
    Un nom inconnu donne une erreur 400 avant tout traitement. Sans réglage, la production n'accepte que
    `localhost` : le site refuse tout au lieu de tout laisser passer.
 2. **Nginx** (`deploy/dev/` et modèle `deploy/prod/`) : un serveur par défaut reçoit toute requête dont l'en-tête

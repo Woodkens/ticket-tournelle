@@ -94,15 +94,21 @@ jointes du poste. La photo envoyée a bien perdu ses métadonnées EXIF au ré-e
 clé privée, puis restaurée sur une base vide en 2 s. Tout ce qu'annonçait le manifeste a été retrouvé : 5 tickets,
 12 comptes, 79 lignes du journal, et 1 pièce jointe dont l'empreinte correspond à celle enregistrée en base. Aucun
 contrôle n'a échoué. Le test a été fait sur le poste de développement, où la destination est sur le même disque
-que la base (ce n'est autorisé qu'en dev). Sur le serveur du lycée, il sera rejoué avec une destination séparée
-(`docs/exploitation.md`). Les captures 1 et 2 sont à insérer aux emplacements prévus.
+que la base (ce n'est autorisé qu'en dev). Sur le serveur interne (machine virtuelle sur le poste du binôme, D-51),
+il est rejoué à partir de son disque de sauvegarde séparé, `/srv/sauvegarde` (P10 de `docs/installation-vm.md`).
+Les captures 1 et 2 sont à insérer aux emplacements prévus.
 
 ## 4. Pour l'oral
 
 - **Pourquoi chiffrer avec une clé publique ?** Le serveur n'a que la clé publique : il sait chiffrer, pas
   déchiffrer. Si le serveur, ou le disque des sauvegardes, est volé, les sauvegardes restent illisibles.
-- **Où est la clé privée ?** Hors du serveur et hors de Git : sur une clé USB rangée au lycée, et en copie papier
-  sous enveloppe (voir `docs/exploitation.md`). Sans elle, aucune restauration n'est possible : elle se garde
-  aussi précieusement que les données.
+- **Où est la clé privée ?** Hors du serveur et hors de Git, gardée par le binôme à trois endroits :
+  - dans WSL, sur le poste du binôme, en dehors de la machine virtuelle ;
+  - sur une clé USB dédiée ;
+  - en copie papier sous enveloppe.
+
+  Voir `docs/installation-vm.md`, étape 9 ; pour un futur serveur du lycée, `docs/exploitation.md` §12.1. Sans
+  elle, aucune restauration n'est possible : elle se garde aussi précieusement que les données. Limite : le poste
+  qui garde la clé est aussi celui qui fait tourner la VM et ses sauvegardes (D-51).
 - **Pourquoi un compte SQL à part ?** `tt_backup` ne peut que lire : un script de sauvegarde détourné ne peut
   rien modifier dans la base.

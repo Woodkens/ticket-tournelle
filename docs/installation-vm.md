@@ -1,11 +1,11 @@
-# Ticket'Tournelle — Installation du serveur sur la VM de démonstration
+# Ticket'Tournelle — Installation du serveur interne sur la machine virtuelle
 
-Installation pas à pas du serveur de production sur une machine virtuelle VMware. Cette VM sert de serveur
-interne (C3) et de serveur de démonstration pour l'oral. Chaque commande est tapée par Woodkens, dans l'ordre.
-Les résultats de l'étape 10 sont les preuves P01 à P11 du R4.
+Installation pas à pas du serveur de production sur une machine virtuelle VMware. Cette VM est le serveur interne
+du projet (C3, D-51) : il n'y a pas de serveur au lycée. Elle sert aussi de serveur de démonstration pour l'oral.
+Chaque commande est tapée par Woodkens, dans l'ordre. Les résultats de l'étape 10 sont les preuves P01 à P11 du R4.
 
-Références : `docs/exploitation.md` (même procédure, pour le serveur du lycée), R1 §2 et §4, R2 (ENF-10 à ENF-32),
-décisions D-36, D-37, D-41 à D-43, D-46 et D-47.
+Références : `docs/exploitation.md` (même procédure, pour un futur serveur du lycée), R1 §2 et §4,
+R2 (ENF-10 à ENF-32), décisions D-36, D-37, D-41 à D-43, D-46 à D-48, D-50 et D-51.
 
 | Réglage | Valeur |
 | --- | --- |

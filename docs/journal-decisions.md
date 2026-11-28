@@ -486,3 +486,18 @@ Binôme : William Matondo Ngongo · Woodkens Guervil. Une entrée par choix nota
 - **Justification** : autoriser `data:` dans `script-src` rouvrirait la porte qu'ouvre une injection de script, alors que la CSP faisait exactement son travail. Une balise `<link>` met la page en forme même sans JavaScript, et une fonction de quelques lignes évite d'ajouter un paquet pour une seule fonction.
 - **Lien** : D-17, D-41, ENF-29, R1 §4, `docs/recette/defauts-vm.md` (VM-01).
 - **Auteur** : Woodkens
+
+### D-51 — Le serveur interne est la machine virtuelle sur le poste du binôme
+- **Date** : 28/11/2026
+- **Contexte** : le CdC (§7, H7, C3) et le R1 (C3) prévoyaient une machine du lycée. Il n'y aura pas de serveur au lycée, et la machine virtuelle Debian 13 installée sur le poste du binôme (`192.168.221.10`, `tickettournelle.lan`) devient le serveur interne définitif.
+- **Options étudiées** : attendre un serveur fourni par le lycée ; un hébergement chez un tiers (exclu par C3) ; la machine virtuelle Debian 13 sur le poste du binôme.
+- **Choix** :
+  - La machine virtuelle est le serveur interne (C3), installée par `docs/installation-vm.md`.
+  - Documents mis à jour :
+    - le CdC (§7, H7, C3) ;
+    - le R1 (C3, et le scénario de l'upload piégé, qui prévoyait un rebond vers le réseau du lycée) ;
+    - le bilan R3, le README, `test-restauration.md` et `mise-a-jour-securite-2026-11.md`.
+  - `docs/exploitation.md` reste la procédure pour un futur serveur du lycée.
+- **Justification** : la machine virtuelle respecte C3 (hébergement interne, sans cloud tiers, administré par le binôme), avec la même pile et les mêmes preuves P01 à P11 que celles prévues pour le lycée. Ses limites sont assumées et notées pour le R5 : le service ne fonctionne que lorsque le poste est allumé (ENF-24), et les sauvegardes comme la clé privée qui les déchiffre sont sur la même machine physique (ENF-19, D-43).
+- **Lien** : C3, H7, ENF-19, ENF-24, R1 §3 et §5, D-43, D-47, `docs/installation-vm.md`.
+- **Auteur** : binôme

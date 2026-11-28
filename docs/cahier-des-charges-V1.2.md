@@ -228,7 +228,7 @@ La stack de la V1.1 est conservée (Symfony, MariaDB, Nginx, Twig, Bootstrap), a
 | Front-end | Twig + Bootstrap 5 | Rendu serveur rapide, responsive par défaut, échappement automatique contre le XSS |
 | Authentification | Symfony Security / Argon2id | Hachage conforme aux recommandations de l'ANSSI contre la force brute ; limitation des tentatives (login throttling) |
 | Double authentification (admin) | TOTP (RFC 6238) via scheb/2fa-bundle | Fonctionne hors ligne sur un serveur interne : aucune dépendance cloud ni SMS |
-| Hébergement | Debian 13 / Nginx + PHP-FPM (serveur du lycée) | Respect de C3 (pas de cloud tiers). Debian 13 est la version stable, supportée jusqu'en 2030 ; PHP 8.4 et MariaDB 11.8 y sont les versions par défaut |
+| Hébergement | Debian 13 / Nginx + PHP-FPM sur le serveur interne (machine virtuelle sur le poste du binôme, D-51) | Respect de C3 (pas de cloud tiers). Debian 13 est la version stable, supportée jusqu'en 2030 ; PHP 8.4 et MariaDB 11.8 y sont les versions par défaut |
 | Outils projet | Git / Trello | Gestion de version rigoureuse et suivi Kanban accessible au MOA |
 
 Pourquoi pas Debian 12 (V1.1) : son support régulier a pris fin le 12 juillet 2026, seule l'équipe LTS assure désormais les correctifs ([source](https://debian.org/News/2026/20260712)). De plus, Debian 12 fournit PHP 8.2 et MariaDB 10.11 ([source](https://endoflife.ai/article-debian-eol.html)) : PHP 8.3 aurait exigé un dépôt tiers.
@@ -310,7 +310,7 @@ Les questions de la V1.1 ont été posées au MOA en séance. Pour chaque point 
 | H4 | Rôles | Les référents numériques ont le rôle Technicien ; au moins 2 administrateurs nominatifs, pour que l'un puisse réinitialiser la 2FA de l'autre | §7.1, §7.2 |
 | H5 | Délais de prise en charge | 2 h / 1 j / 3 j / 10 j selon la priorité, comptés en heures et jours ouvrés | §4.2 |
 | H6 | Envoi des e-mails | Relais SMTP de l'établissement ; à défaut, notifications dans l'application uniquement | §3.1, R-07 |
-| H7 | Serveur | Machine du lycée sous Debian 13, administrée par le binôme ; certificat auto-signé ou émis par une autorité interne ; sauvegarde sur un support séparé | §7, C3 |
+| H7 | Serveur | Serveur interne (machine virtuelle sur le poste du binôme) sous Debian 13, administré par le binôme ; certificat auto-signé ; sauvegarde sur un second disque de la machine virtuelle, séparé de celui de la base (`/srv/sauvegarde`). Il n'y a pas de serveur au lycée (D-51) | §7, C3 |
 | H8 | Conservation des données (RGPD) | Journaux de sécurité conservés 6 mois (comme dans le R1) ; tickets clôturés conservés pour les statistiques, durée à fixer par la direction. **Question au MOA (S8)** : le fichier `security.log` tourne bien sur 6 mois, mais la table JOURNAL\_AUDIT n'est pas purgée (aucune suppression dans l'application) : durée à confirmer, risque résiduel noté pour le R5 (`docs/exploitation.md` §15) | R-04 |
 | H9 | Double authentification | Code TOTP par application d'authentification, obligatoire pour les administrateurs | §7.1 |
 | H10 | Référentiels | Liste initiale des salles, bâtiments et équipements saisie par l'administrateur, modifiable ensuite | §2, US18 |
@@ -329,7 +329,7 @@ Chacune des neuf contraintes est couverte ; C4 et C5 sont désormais traitées s
 | --- | --- | --- |
 | C1 | Comptes nominatifs | Compte unique par personne, créé par l'admin (e-mail d'activation), aucun compte partagé ; désactivation au départ |
 | C2 | Interface bilingue | Internationalisation complète FR/EN (interface, e-mails, référentiels) via Symfony Translation ; langue mémorisée dans le profil |
-| C3 | Hébergement interne | Serveur Debian 13 de l'établissement, installé et administré par le binôme, sans cloud tiers ; seul le port HTTPS ouvert aux utilisateurs |
+| C3 | Hébergement interne | Serveur interne (machine virtuelle sur le poste du binôme) sous Debian 13, installé et administré par le binôme, sans cloud tiers ; seul le port HTTPS ouvert aux utilisateurs (D-51) |
 | C4 | Sécurité selon les bonnes pratiques + preuves | RBAC, protection CSRF/XSS/SQLi, Argon2id, limitation des tentatives, contrôle d'accès côté serveur (sections 7 et 9, détail dans le R1). Preuve : chaque mesure a son test et sa capture dans le rapport de recette sécurité (R4) |
 | C5 | Comptes administrateurs | Comptes admin nominatifs, distincts du compte utilisateur, 2FA TOTP obligatoire, actions journalisées (section 7.2) |
 | C6 | Pilotage Trello | Tableau partagé avec le MOA, mis à jour à chaque séance |

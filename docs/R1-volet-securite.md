@@ -81,8 +81,8 @@ Quatre scénarios, chacun construit sur la chaîne complète.&#32;
 - **Actif** : le serveur interne et toutes les données qu'il héberge.
 - **Vulnérabilité** : l'extension n'est vérifiée que dans le navigateur, et les fichiers sont rangés dans un dossier où le serveur web exécute le PHP.
 - **Menace** : un utilisateur malveillant, ou un compte compromis (3.1), qui joint un script nommé photo.php ou photo.jpg.php.
-- **Événement redouté** : exécution de code sur le serveur ; lecture du fichier de configuration, copie de la base, rebond vers le réseau interne du lycée.
-- **Conséquences** : fuite complète des tickets et comptes, menace sur le reste du réseau de l'établissement, service indisponible, responsabilité directe du binôme administrateur du serveur (C3).
+- **Événement redouté** : exécution de code sur le serveur ; lecture du fichier de configuration, copie de la base, rebond vers le poste du binôme qui héberge la machine virtuelle, puis vers son réseau.
+- **Conséquences** : fuite complète des tickets et comptes, menace sur ce poste et sur son réseau, service indisponible, responsabilité directe du binôme administrateur du serveur (C3).
 - **Mesures** : contrôle MIME + extension + magic number côté serveur, renommage aléatoire, stockage hors du dossier web, téléchargement via un contrôleur, test d'envoi d'un .php en S8.
 
 ## Section 4 — Mesures par principe fondamental
@@ -106,7 +106,7 @@ Les neuf contraintes sont couvertes ; C4 et C5, les deux contraintes purement cy
 | --- | --- | --- |
 | C1 | Compte nominatif par personnel | Un compte par personne, identifié par son adresse e-mail professionnelle, créé par import CSV de la liste fournie par la direction. Aucun compte partagé : chaque action est imputable à une personne. Le compte est désactivé au départ du personnel. |
 | C2 | Interface bilingue français/anglais | Fichiers de traduction Symfony (fr, en) pour l'interface et les e-mails, langue choisie dans le profil. Les messages de sécurité restent génériques dans les deux langues (pas de « utilisateur inconnu »). |
-| C3 | Hébergement interne administré par les étudiants | Serveur Debian installé par le binôme sur une machine du lycée : pare-feu, SSH par clé, mises à jour de sécurité automatiques (unattended-upgrades), HTTPS, sauvegardes testées. Le binôme assume la responsabilité d'administrateur. |
+| C3 | Hébergement interne administré par les étudiants | Serveur interne (machine virtuelle sur le poste du binôme, D-51) sous Debian, installé par le binôme : pare-feu, SSH par clé, mises à jour de sécurité automatiques (unattended-upgrades), HTTPS, sauvegardes testées. Le binôme assume la responsabilité d'administrateur. |
 | C4 | Sécurité selon les bonnes pratiques + preuves | Référentiel : OWASP Top 10 et recommandations de l'ANSSI. Mesures : Argon2id, limitation des essais, requêtes préparées, échappement, CSRF, contrôle d'accès, en-têtes HTTP. Preuve : chaque mesure a un test et une capture dans le rapport de recette R4. |
 | C5 | Comptes administrateurs selon les recommandations en vigueur | Suivant le guide ANSSI sur l'administration sécurisée : comptes admin nominatifs, distincts du compte utilisateur de la même personne, double authentification TOTP, mot de passe d'au moins 15 caractères, accès depuis les postes des référents, toutes les actions journalisées, revue des comptes à chaque départ. |
 | C6 | Pilotage via Trello | Tableau privé partagé avec le binôme et le MOA uniquement. Aucun mot de passe ni secret dans les cartes. |
