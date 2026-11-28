@@ -498,6 +498,7 @@ Binôme : William Matondo Ngongo · Woodkens Guervil. Une entrée par choix nota
     - le R1 (C3, et le scénario de l'upload piégé, qui prévoyait un rebond vers le réseau du lycée) ;
     - le bilan R3, le README, `test-restauration.md` et `mise-a-jour-securite-2026-11.md`.
   - `docs/exploitation.md` reste la procédure pour un futur serveur du lycée.
-- **Justification** : la machine virtuelle respecte C3 (hébergement interne, sans cloud tiers, administré par le binôme), avec la même pile et les mêmes preuves P01 à P11 que celles prévues pour le lycée. Ses limites sont assumées et notées pour le R5 : le service ne fonctionne que lorsque le poste est allumé (ENF-24), et les sauvegardes comme la clé privée qui les déchiffre sont sur la même machine physique (ENF-19, D-43).
-- **Lien** : C3, H7, ENF-19, ENF-24, R1 §3 et §5, D-43, D-47, `docs/installation-vm.md`.
+  - La clé privée de sauvegarde reste sur le PC du binôme (WSL), **jamais sur la VM**. Qu'elle soit sur la même machine physique que les sauvegardes est un **risque accepté pour la démonstration** (RR-01 du R5). En production, elle est gardée sur une clé USB et sur papier uniquement (D-43).
+- **Justification** : la machine virtuelle respecte C3 (hébergement interne, sans cloud tiers, administré par le binôme), avec la même pile et les mêmes preuves P01 à P11 que celles prévues pour le lycée. Ses limites sont assumées et notées pour le R5 : le service ne fonctionne que lorsque le poste est allumé (ENF-24), et les sauvegardes comme la clé privée qui les déchiffre sont sur la même machine physique (ENF-19, RR-01).
+- **Lien** : C3, H7, ENF-19, ENF-24, R1 §3 et §5, D-43, D-47, RR-01 (R5), `docs/installation-vm.md`.
 - **Auteur** : binôme

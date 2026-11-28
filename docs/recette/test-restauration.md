@@ -109,6 +109,8 @@ Les captures 1 et 2 sont à insérer aux emplacements prévus.
 
   Voir `docs/installation-vm.md`, étape 9 ; pour un futur serveur du lycée, `docs/exploitation.md` §12.1. Sans
   elle, aucune restauration n'est possible : elle se garde aussi précieusement que les données. Limite : le poste
-  qui garde la clé est aussi celui qui fait tourner la VM et ses sauvegardes (D-51).
+  qui garde la clé est aussi celui qui fait tourner la VM et ses sauvegardes. C'est un risque accepté pour la
+  démonstration (RR-01 du R5, D-51) ; en production, la clé est gardée sur une clé USB et sur papier uniquement
+  (D-43).
 - **Pourquoi un compte SQL à part ?** `tt_backup` ne peut que lire : un script de sauvegarde détourné ne peut
   rien modifier dans la base.
