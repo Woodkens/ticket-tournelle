@@ -1,0 +1,27 @@
+# Rendus · Ticket'Tournelle
+
+Les rendus du tableau de suivi du prof, en PDF. Ce sont des copies des documents en ligne, faites le 28/11/2026.
+Chaque fichier a été vérifié sans secret le 28/11/2026 :
+- gitleaks sur les PDF et sur leur texte extrait ;
+- recherche des valeurs de `.env.local` et des clés ;
+- revue des 20 images (le QR code et la clé TOTP sont masqués dans le R4).
+
+| Rendu | Fichier | Séance |
+| --- | --- | --- |
+| Cahier des charges V1.2 | [`cahier-des-charges-V1.2.pdf`](cahier-des-charges-V1.2.pdf) | S3 ⚠ |
+| R1 — Volet sécurité (trame signée) | [`R1-volet-securite.pdf`](R1-volet-securite.pdf) | S3 ⚠ |
+| R2 — Fiche exigences non fonctionnelles | [`R2-fiche-exigences-non-fonctionnelles.pdf`](R2-fiche-exigences-non-fonctionnelles.pdf) | S4 ⚠ |
+| R3 — Journal de décisions cyber : dans le dépôt, sans PDF, remis clos en fin de S9 | [`../R3-journal-decisions-cyber.md`](../R3-journal-decisions-cyber.md) | S9 ⚠ |
+| R4 — Rapport de recette sécurité | [`R4-rapport-recette-securite.pdf`](R4-rapport-recette-securite.pdf) | S9 ⚠ |
+| R5 — Note de sécurité résiduelle | [`R5-note-securite-residuelle.pdf`](R5-note-securite-residuelle.pdf) | S10 ⚠ |
+| Plan de recette et PV de recette fonctionnelle : PV rempli, décision et signature du MOA à venir | [`plan-de-recette-et-PV.pdf`](plan-de-recette-et-PV.pdf) | S8 et S9 ⚠ |
+| Documentation utilisateur (C8) — présentation commune, avec l'adresse du portail | [`doc-utilisateur-1-presentation.pdf`](doc-utilisateur-1-presentation.pdf) | S10 ⚠ |
+| Documentation utilisateur (C8) — version professeur | [`doc-utilisateur-2-professeur.pdf`](doc-utilisateur-2-professeur.pdf) | S10 ⚠ |
+| Documentation utilisateur (C8) — version personnel et direction | [`doc-utilisateur-3-personnel.pdf`](doc-utilisateur-3-personnel.pdf) | S10 ⚠ |
+| Documentation utilisateur (C8) — version référents numériques et administrateurs | [`doc-utilisateur-4-administrateur.pdf`](doc-utilisateur-4-administrateur.pdf) | S10 ⚠ |
+
+Pilotage du projet (C6) : tableau Trello partagé avec le MOA,
+<https://trello.com/b/Y3uJLvMz/tickettournelle-ap-bts-sio-2-2026-2027>.
+
+⚠ = livrable bloquant du tableau de suivi. Les autres preuves sont dans `docs/recette/` : test IDOR (S7), rapport de
+test de restauration (S8) et défauts trouvés sur la VM.
