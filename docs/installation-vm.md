@@ -29,7 +29,13 @@ décisions D-36, D-37, D-41 à D-43, D-46 et D-47.
 
 > **Règles** :
 > - **Aucune valeur secrète dans ce document**, dans Git ou dans Trello (ENF-12). Les secrets sont générés sur
->   la VM par Woodkens et tapés par lui.
+>   la VM par Woodkens, de deux façons :
+>   - soit écrits directement dans le fichier qui les utilise, sans être affichés ;
+>   - soit tapés en saisie cachée.
+>
+>   Seule `TOTP_ENCRYPTION_KEY` est affichée, une seule fois, pour être sauvegardée (étape 4).
+> - **Coller les commandes une par une**, surtout celles qui attendent une saisie cachée : le mot de passe de `sudo`,
+>   `create-db.sh` et `app:create-user`. Une ligne collée en même temps qu'elles serait lue comme mot de passe.
 > - **Où taper chaque commande** :
 >   - **[VM]** : terminal SSH sur la VM ;
 >   - **[Windows]** : PowerShell sur le PC ;
@@ -188,16 +194,21 @@ Réponses :
   base `test`, recharger les droits.
 
 **[VM]** Générer **deux** mots de passe différents, un pour `tt_app` et un pour `tt_migrate`. Lancer la commande deux
-fois, et ranger les deux valeurs dans votre gestionnaire de mots de passe, jamais dans un fichier du dépôt :
+fois. Celui de `tt_migrate` est rangé par le script chez root, et celui de `tt_app` ne sert que le temps de
+l'installation : l'étape 4 le remplace par un nouveau, que personne ne voit. Ne les écrire dans aucun fichier du
+dépôt :
 
 ```bash
 openssl rand -hex 24
 ```
 
 **[VM]** Créer la base à partir du MPD et les comptes `tt_app` et `tt_migrate`.
+- **Coller cette commande seule**, puis attendre ses questions : une ligne collée après elle serait lue comme le
+  premier mot de passe.
 - Les mots de passe sont demandés en saisie cachée, deux fois chacun : `tt_app` d'abord, puis `tt_migrate`.
 - L'accès de `tt_migrate` est rangé chez root (`/root/.config/tickettournelle/migrate.env`, 600).
-- Le script affiche la ligne `DATABASE_URL` à recopier à l'étape 4.
+- Le script affiche, pour information, la ligne `DATABASE_URL` attendue dans `.env.local`. L'étape 4 l'écrit
+  elle-même.
 
 ```bash
 sudo deploy/prod/create-db.sh
@@ -226,6 +237,44 @@ compte de l'application, 640 :
 sudo install -o root -g tickettournelle -m 0640 /dev/null /var/www/ticket-tournelle/.env.local
 ```
 
+Aucun secret n'est tapé dans un éditeur : chaque valeur secrète est générée directement dans le fichier. Le fichier
+contiendra ces dix variables :
+
+| Variable | Valeur | Secret | Écrite par |
+| --- | --- | --- | --- |
+| `APP_ENV` | `prod` | non | le bloc des réglages ci-dessous |
+| `APP_DEBUG` | `0` | non | le bloc des réglages |
+| `TRUSTED_HOSTS` | `'^tickettournelle\.lan$'` (avec les apostrophes) | non | le bloc des réglages |
+| `DEFAULT_URI` | `https://tickettournelle.lan` | non | le bloc des réglages |
+| `UPLOAD_DIR` | `/var/lib/tickettournelle/uploads` | non | le bloc des réglages |
+| `MAILER_DSN` | `null://null` : pas de relais SMTP sur la VM (H6), aucun e-mail ne part ; les comptes de démonstration sont donc créés à la console (étape 7) | non | le bloc des réglages |
+| `MAILER_FROM` | `ne-pas-repondre@tickettournelle.lan` | non | le bloc des réglages |
+| `APP_SECRET` | 64 caractères hexadécimaux, que personne n'a besoin de connaître | **oui** | générée dans le fichier, jamais affichée |
+| `DATABASE_URL` | accès de `tt_app`, avec un nouveau mot de passe | **oui** | générée dans le fichier, jamais affichée |
+| `TOTP_ENCRYPTION_KEY` | 32 octets en base64 | **oui** | générée dans le fichier, affichée **une fois** pour être sauvegardée |
+
+**[VM]** Faire valider le mot de passe `sudo` **seul**, avant les commandes suivantes : `sudo` ne le redemandera pas
+pendant 15 minutes. Sinon, sa question pourrait lire comme mot de passe une ligne collée avec la commande :
+
+```bash
+sudo -v
+```
+
+**[VM]** Écrire les sept réglages non secrets. Les apostrophes autour de `EOF` empêchent le shell de toucher aux
+caractères `$` et `\` de `TRUSTED_HOSTS` :
+
+```bash
+sudo tee -a /var/www/ticket-tournelle/.env.local >/dev/null <<'EOF'
+APP_ENV=prod
+APP_DEBUG=0
+TRUSTED_HOSTS='^tickettournelle\.lan$'
+DEFAULT_URI=https://tickettournelle.lan
+UPLOAD_DIR=/var/lib/tickettournelle/uploads
+MAILER_DSN=null://null
+MAILER_FROM=ne-pas-repondre@tickettournelle.lan
+EOF
+```
+
 **[VM]** Générer `APP_SECRET` directement dans le fichier, sans jamais l'afficher. Ce secret n'a besoin d'être connu
 de personne : il signe les jetons et les cookies de l'application. `printf` est une commande interne du shell, donc
 la valeur n'apparaît pas dans la liste des processus :
@@ -234,32 +283,54 @@ la valeur n'apparaît pas dans la liste des processus :
 printf 'APP_SECRET=%s\n' "$(openssl rand -hex 32)" | sudo tee -a /var/www/ticket-tournelle/.env.local >/dev/null
 ```
 
-**[VM]** Ouvrir le fichier pour écrire les neuf autres variables. La ligne `APP_SECRET` y est déjà : ne pas la
-modifier.
+**[VM]** Écrire la ligne `DATABASE_URL`, pour l'instant avec le repère `<mot-de-passe-tt_app>` à la place du mot de
+passe. La version de MariaDB est lue sur la VM. La ligne s'affiche pour contrôle ; elle ne contient encore aucun
+secret :
 
 ```bash
-sudo nano /var/www/ticket-tournelle/.env.local
+printf 'DATABASE_URL="mysql://tt_app:<mot-de-passe-tt_app>@127.0.0.1:3306/tickettournelle?serverVersion=%s-MariaDB&charset=utf8mb4"\n' "$(sudo mariadb -N -B -e 'SELECT VERSION()' | grep -oE '^[0-9]+\.[0-9]+\.[0-9]+')" | sudo tee -a /var/www/ticket-tournelle/.env.local
 ```
 
-Les dix variables du fichier. Une valeur est donnée quand elle n'est pas secrète ; pour une valeur secrète, seule la
-commande qui la génère sur la VM est indiquée :
+**[VM]** Donner à `tt_app` un **nouveau** mot de passe, tiré au hasard, et l'écrire à la place du repère, sans jamais
+l'afficher. Celui saisi à l'étape 3 ne sert plus.
+- `ALTER USER` change le mot de passe pour les deux adresses du compte (`localhost` et `127.0.0.1`).
+- `sed` remplace le repère dans le fichier, et garde ses droits.
+- `mariadb` et `sed` lisent leurs instructions sur l'entrée standard, et `printf` est une commande interne du
+  shell : le mot de passe n'apparaît ni dans la liste des processus ni dans l'historique.
+- Tout tient sur une ligne : si une commande échoue, les suivantes ne sont pas lancées.
 
-| Variable | Valeur | Secret |
-| --- | --- | --- |
-| `APP_ENV` | `prod` | non |
-| `APP_DEBUG` | `0` | non |
-| `APP_SECRET` | déjà écrit par la commande ci-dessus (`openssl rand -hex 32`), jamais affiché | **oui** |
-| `DATABASE_URL` | la ligne affichée par `create-db.sh`, avec le mot de passe de `tt_app` | **oui** |
-| `TRUSTED_HOSTS` | `'^tickettournelle\.lan$'` (avec les apostrophes) | non |
-| `DEFAULT_URI` | `https://tickettournelle.lan` | non |
-| `UPLOAD_DIR` | `/var/lib/tickettournelle/uploads` | non |
-| `MAILER_DSN` | `null://null` : pas de relais SMTP sur la VM (H6), aucun e-mail ne part ; les comptes de démonstration sont donc créés à la console (étape 7) | non |
-| `MAILER_FROM` | `ne-pas-repondre@tickettournelle.lan` | non |
-| `TOTP_ENCRYPTION_KEY` | à générer : `openssl rand -base64 32` (32 octets en base64) | **oui** |
+```bash
+PW=$(openssl rand -hex 24) && printf "ALTER USER 'tt_app'@'localhost' IDENTIFIED BY '%s'; ALTER USER 'tt_app'@'127.0.0.1' IDENTIFIED BY '%s';\n" "$PW" "$PW" | sudo mariadb && printf 's#<mot-de-passe-tt_app>#%s#\n' "$PW" | sudo sed -i -f /dev/stdin /var/www/ticket-tournelle/.env.local; unset PW
+```
 
-> **Garder `TOTP_ENCRYPTION_KEY`** sur le PC, avec la clé privée de sauvegarde (étape 9), jamais sur la VM ailleurs
-> que dans `.env.local`. Si elle est perdue, la double authentification de tous les administrateurs devra être
-> réinitialisée.
+**[VM]** Vérifier que le repère a bien été remplacé (attendu : `0`) :
+
+```bash
+sudo grep -c '<mot-de-passe-tt_app>' /var/www/ticket-tournelle/.env.local
+```
+
+**[VM]** Générer `TOTP_ENCRYPTION_KEY` directement dans le fichier. Contrairement à `APP_SECRET`, elle doit être
+conservée : sans elle, une restauration ne pourrait pas relire les secrets TOTP des administrateurs.
+
+```bash
+printf 'TOTP_ENCRYPTION_KEY=%s\n' "$(openssl rand -base64 32)" | sudo tee -a /var/www/ticket-tournelle/.env.local >/dev/null
+```
+
+**[VM]** L'afficher **une seule fois**, pour la sauvegarder :
+
+```bash
+sudo grep '^TOTP_ENCRYPTION_KEY=' /var/www/ticket-tournelle/.env.local
+```
+
+> **Garder `TOTP_ENCRYPTION_KEY`** sur le PC, avec la clé privée de sauvegarde (étape 9) : sur une clé USB dédiée et
+> en copie papier, jamais dans Git, Trello ou un e-mail, et sur la VM nulle part ailleurs que dans `.env.local`. Si
+> elle est perdue, la double authentification de tous les administrateurs devra être réinitialisée.
+
+**[VM]** Une fois la valeur recopiée, effacer l'écran du terminal :
+
+```bash
+clear
+```
 
 **[VM]** Vérifier, sans afficher aucune valeur, que les dix variables sont présentes (attendu : `10`) :
 
@@ -295,9 +366,16 @@ composer audit --locked
 sudo COMPOSER_ALLOW_SUPERUSER=1 composer dump-env prod && sudo chown root:tickettournelle .env.local.php && sudo chmod 640 .env.local.php
 ```
 
-**[VM]** Noter les migrations comme déjà faites, avec le compte `tt_migrate`. Sur une base neuve, le MPD contient déjà
-tout ce qu'elles ajoutent : les rejouer échouerait (D-46). `sudo bash -c` est nécessaire, car `migrate.env` n'est
-lisible que par root :
+**[VM]** Créer le carnet des migrations (la table `doctrine_migration_versions`), avec le compte `tt_migrate`. Sur une
+base neuve, il n'existe pas encore, et la commande suivante refuserait de travailler (« metadata storage is not
+initialized »). `sudo bash -c` est nécessaire, car `migrate.env` n'est lisible que par root :
+
+```bash
+sudo bash -c 'set -a; . /root/.config/tickettournelle/migrate.env; php bin/console doctrine:migrations:sync-metadata-storage --no-interaction'
+```
+
+**[VM]** Noter les migrations comme déjà faites. Sur une base neuve, le MPD contient déjà tout ce qu'elles ajoutent :
+les rejouer échouerait (D-46) :
 
 ```bash
 sudo bash -c 'set -a; . /root/.config/tickettournelle/migrate.env; php bin/console doctrine:migrations:version --add --all --no-interaction'
@@ -407,7 +485,8 @@ avec le cadenas, sans avertissement.
 
 Aucun mot de passe n'est passé en argument : `app:create-user` le demande en saisie cachée, deux fois, et refuse de
 fonctionner sans terminal plutôt que d'afficher la saisie. Sans argument, la commande demande aussi l'e-mail, le nom
-et le prénom : rien de personnel ne reste dans l'historique du shell.
+et le prénom : rien de personnel ne reste dans l'historique du shell. **Coller chaque commande seule**, puis répondre
+à ses questions.
 
 **[VM]** Créer les **deux** comptes administrateurs nominatifs (H4), un pour chaque membre du binôme. Lancer la
 commande deux fois. L'adresse doit être l'adresse dédiée `prenom.nom+admin@…` (D-19), et le mot de passe compte 15
@@ -444,7 +523,10 @@ sudo deploy/commun/install-journaux.sh
 ```
 
 **[VM]** Vérifier que le fichier appartient à `root:adm` et que le compte de l'application ne peut pas y écrire.
-Attendu : `-rw-r----- root adm … security.log`, puis « Permission non accordée » et `code=1` :
+Attendu :
+- `-rw-r----- root adm … security.log` ;
+- puis `sh: 1: cannot create /var/log/tickettournelle/security.log: Permission denied` et `code=2`. Avec `sh`, une
+  redirection refusée donne le code 2 : la commande `echo` n'a même pas été lancée.
 
 ```bash
 sudo ls -l /var/log/tickettournelle/ && sudo -u tickettournelle sh -c 'echo test >> /var/log/tickettournelle/security.log' ; echo "code=$?"
@@ -533,10 +615,16 @@ curl.exe -sI http://tickettournelle.lan/fr/login
 curl.exe -sI https://tickettournelle.lan/fr/login
 ```
 
-**[Windows]** Un nom inconnu ne doit jamais atteindre l'application (D-36). Attendu : `421` :
+**[Windows]** Un nom inconnu ne doit jamais atteindre l'application (D-36). Attendu : la connexion est fermée sans
+aucune réponse. `curl.exe` affiche une erreur (« server closed abruptly ») et le code `000`.
+
+Le certificat est bien celui de `tickettournelle.lan`, mais l'en-tête `Host` demande `evil.example`. Nginx envoie
+alors la requête au serveur par défaut, qui coupe la connexion (444). Le `curl.exe` de Windows parle HTTP/1.1 ; en
+HTTP/2 (par exemple `curl` sous Linux), Nginx répond `421` à la place. Dans les deux cas, l'application ne voit jamais
+la requête. Les deux réponses ont été vérifiées sur une copie de la configuration de production.
 
 ```powershell
-curl.exe -s -o NUL -w "%{http_code}" -H "Host: evil.example" https://tickettournelle.lan/fr/login
+curl.exe -sS -o NUL -w "%{http_code}" -H "Host: evil.example" https://tickettournelle.lan/fr/login
 ```
 
 **[Windows]** Une connexion par l'adresse IP (aucun nom envoyé) doit être refusée dès la négociation TLS. Attendu :
