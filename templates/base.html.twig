@@ -4,7 +4,12 @@
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <title>{% block title %}{{ 'app.name'|trans }}{% endblock %}</title>
-        {% block stylesheets %}{% endblock %}
+        {% block stylesheets %}
+            {# Feuilles de style par des balises <link>, jamais importées par le JavaScript (D-50) : la page est mise en
+               forme même sans JavaScript, et la CSP n'a pas à autoriser de module « data: ». Bootstrap d'abord, nos styles ensuite. #}
+            <link rel="stylesheet" href="{{ ressource('vendor/bootstrap/dist/css/bootstrap.min.css') }}">
+            <link rel="stylesheet" href="{{ ressource('styles/app.css') }}">
+        {% endblock %}
         {% block javascripts %}
             {# Le jeton (nonce) autorise ces scripts malgré la CSP stricte (D-41) #}
             {% block importmap %}{{ importmap('app', {nonce: csp_nonce()}) }}{% endblock %}
