@@ -1,6 +1,15 @@
-# Journal de décisions techniques et cyber — Ticket'Tournelle (R3)
+# R3 — Journal de décisions cyber · Ticket'Tournelle
 
-Binôme : William Matondo Ngongo · Woodkens Guervil. Une entrée par choix notable, ajoutée avec la skill `/decision`. Les entrées ne sont jamais modifiées : une décision qui change donne une nouvelle entrée.
+Binôme : William Matondo Ngongo · Woodkens Guervil. Une entrée par choix notable, technique ou cyber, ajoutée avec la skill `/decision`. Les entrées ne sont jamais modifiées : une décision qui change donne une nouvelle entrée. Rendu R3 du tableau de suivi : journal remis **clos** en fin de S9.
+
+> **Fichiers renommés le 28/11/2026**, pour reprendre les intitulés du tableau de suivi du prof. Les entrées écrites avant cette date citent les anciens noms ; elles ne sont pas modifiées.
+>
+> | Ancien nom | Nouveau nom |
+> | --- | --- |
+> | `docs/journal-decisions.md` | `docs/R3-journal-decisions-cyber.md` |
+> | `docs/R2-exigences-non-fonctionnelles.md` | `docs/R2-fiche-exigences-non-fonctionnelles.md` |
+> | `docs/recette/test-restauration.md` | `docs/recette/rapport-test-restauration.md` |
+> | `docs/R3-bilan.md` (« bilan R3 ») | `docs/bilan-avancement-S8.md` : un document de travail, pas un rendu |
 
 ### D-01 — Debian 13 plutôt que Debian 12
 - **Date** : 14/11/2026

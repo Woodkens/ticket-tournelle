@@ -1,11 +1,11 @@
 ---
 name: decision
-description: Ajoute une entrée au journal de décisions techniques et cyber (rendu R3) dans docs/journal-decisions.md. À utiliser après tout choix notable : bibliothèque, configuration de sécurité, modèle de données, problème contourné, écart avec le cahier des charges.
+description: Ajoute une entrée au journal de décisions techniques et cyber (rendu R3) dans docs/R3-journal-decisions-cyber.md. À utiliser après tout choix notable : bibliothèque, configuration de sécurité, modèle de données, problème contourné, écart avec le cahier des charges.
 ---
 
 # Ajouter une décision au journal (R3)
 
-1. Lis `docs/journal-decisions.md` et repère le dernier numéro (D-01, D-02…).
+1. Lis `docs/R3-journal-decisions-cyber.md` et repère le dernier numéro (D-01, D-02…).
 2. Ajoute à la fin une nouvelle entrée numérotée, sans modifier les entrées existantes, au format exact :
 
    ### D-xx — <titre court>

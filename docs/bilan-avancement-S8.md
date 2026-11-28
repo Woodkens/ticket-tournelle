@@ -1,4 +1,8 @@
-# R3 — Bilan de clôture · Ticket'Tournelle
+# Bilan d'avancement (fin de S8) · Ticket'Tournelle
+
+> Document de travail, **pas un rendu** du tableau de suivi. Le rendu R3 est le journal de décisions cyber,
+> `docs/R3-journal-decisions-cyber.md`, remis clos en fin de S9. Ce bilan fait le point sur les objectifs du CdC
+> à la fin du développement (S8) ; la recette S9, la livraison S10 et l'oral S11 restent à faire (§3).
 
 | Champ | Valeur |
 | --- | --- |
@@ -10,7 +14,7 @@
 **Sources**
 
 - Dans le dépôt :
-  - `docs/journal-decisions.md` (décisions D-01 à D-51) ;
+  - `docs/R3-journal-decisions-cyber.md` (décisions D-01 à D-51) ;
   - l'historique de `main` ;
   - `docs/recette/` : test IDOR, mise à jour de sécurité de novembre, test de restauration ;
   - les tests automatiques de `tests/`.
@@ -81,7 +85,7 @@ seulement la page.
 | C1 | Comptes nominatifs | Atteint | `ComptesAdminTest`, `ImportAdminTest`, `ActivationTest`, `AucuneSuppressionTest` · `bf4d4e6`, `9b75dc1` · D-20, D-25 |
 | C2 | Interface bilingue | Atteint | `TraductionsTest` (mêmes clés en fr et en en, 18 pages affichées en anglais), e-mails dans la langue du profil (`NotificationsTicketTest::testEmailDansLaLangueDuDeclarant`) · `69c4356`, `62815ed` · D-24, D-40, D-45 |
 | C3 | Hébergement interne | Atteint | Serveur interne installé : machine virtuelle Debian 13 sur le poste du binôme (`tickettournelle.lan`, `docs/installation-vm.md`, D-51), avec les modèles Nginx et PHP-FPM de production, le pool dédié, les journaux et la sauvegarde (`deploy/`). Il n'y a pas de serveur au lycée. Preuves P01 à P11 faites le 28/11/2026 sur la VM : R4 en ligne, section 7 « Preuves sur le serveur interne », annexe VM, blocs A à D (§3) |
-| C4 | Sécurité selon les bonnes pratiques, avec preuves | Atteint | R4 : mesures M01 à M42 sur le poste de développement (captures 1 à 35 en annexe), puis P01 à P11 sur le serveur interne le 28/11/2026 (section 7, annexe VM, blocs A à D) ; `docs/recette/test-idor.md`, `mise-a-jour-securite-2026-11.md`, `test-restauration.md` |
+| C4 | Sécurité selon les bonnes pratiques, avec preuves | Atteint | R4 : mesures M01 à M42 sur le poste de développement (captures 1 à 35 en annexe), puis P01 à P11 sur le serveur interne le 28/11/2026 (section 7, annexe VM, blocs A à D) ; `docs/recette/test-idor.md`, `mise-a-jour-securite-2026-11.md`, `rapport-test-restauration.md` |
 | C5 | Comptes administrateurs nominatifs, distincts, TOTP, journalisés | Atteint | `DoubleAuthentificationTest`, `ConventionEmailAdminTest`, `JournalAdminTest` · `50ed5cc`, `82da15d` · D-15, D-19, D-21 |
 | C6 | Pilotage Trello | Atteint | Tableau Trello partagé avec le MOA, une carte par sprint de S1 à S10 |
 | C7 | Espace collaboratif et versioning | À attester | Le versioning est vérifiable : dépôt Git, historique de `main`, relecture croisée avant chaque push (README A.2, D-44). L'espace partagé des ressources est hors du dépôt |
