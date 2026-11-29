@@ -16,6 +16,7 @@ Vérification sans secret :
 | R2 — Fiche exigences non fonctionnelles | [`R2-fiche-exigences-non-fonctionnelles.pdf`](R2-fiche-exigences-non-fonctionnelles.pdf) | S4 ⚠ |
 | R3 — Journal de décisions cyber : PDF du 29/11/2026, généré depuis [`../R3-journal-decisions-cyber.md`](../R3-journal-decisions-cyber.md) (la source, D-01 à D-54) ; à régénérer quand le journal sera clos, en fin de S9 | [`R3-journal-decisions-cyber.pdf`](R3-journal-decisions-cyber.pdf) | S9 ⚠ |
 | R4 — Rapport de recette sécurité | [`R4-rapport-recette-securite.pdf`](R4-rapport-recette-securite.pdf) | S9 ⚠ |
+| Vidéo de présentation du 29/11/2026, preuve visuelle de P12 dans le R4 : page 403 en français et pluriels ; ses 20 écrans relus sans secret le 29/11/2026 (mot de passe masqué sur l'écran de connexion) | [`Ticket-Tournelle-presentation.mp4`](Ticket-Tournelle-presentation.mp4) | S9 |
 | R5 — Note de sécurité résiduelle | [`R5-note-securite-residuelle.pdf`](R5-note-securite-residuelle.pdf) | S10 ⚠ |
 | Plan de recette et PV de recette fonctionnelle : PV rempli, décision et signature du MOA à venir | [`plan-de-recette-et-PV.pdf`](plan-de-recette-et-PV.pdf) | S8 et S9 ⚠ |
 | Documentation utilisateur (C8) — présentation commune, avec l'adresse du portail | [`doc-utilisateur-1-presentation.pdf`](doc-utilisateur-1-presentation.pdf) | S10 ⚠ |
