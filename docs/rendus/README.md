@@ -1,17 +1,20 @@
 # Rendus · Ticket'Tournelle
 
-Les rendus du tableau de suivi du prof, en PDF. Ce sont des copies des documents en ligne, faites le 28/11/2026.
-Chaque fichier a été vérifié sans secret le 28/11/2026 :
-- gitleaks sur les PDF et sur leur texte extrait ;
-- recherche des valeurs de `.env.local` et des clés ;
-- revue des 20 images (le QR code et la clé TOTP sont masqués dans le R4).
+Les rendus du tableau de suivi du prof, en PDF. Ce sont des copies des documents en ligne, faites le 28/11/2026 ; le R4
+et le plan de recette et PV ont été remplacés le 29/11/2026, après les correctifs D-52 à D-54.
+Vérification sans secret :
+- le 28/11/2026, sur tous les fichiers : gitleaks sur les PDF et sur leur texte extrait, recherche des valeurs de
+  `.env.local` et des clés, revue des 20 images (le QR code et la clé TOTP sont masqués dans le R4) ;
+- le 29/11/2026, sur le R3, le R4 et le plan de recette et PV : gitleaks sur les PDF, sur leur texte extrait et sur
+  leurs flux décompressés, recherche des motifs de clés et de mots de passe, revue des 13 nouvelles images du R4 (ses
+  16 autres images sont celles du 28/11).
 
 | Rendu | Fichier | Séance |
 | --- | --- | --- |
 | Cahier des charges V1.2 | [`cahier-des-charges-V1.2.pdf`](cahier-des-charges-V1.2.pdf) | S3 ⚠ |
 | R1 — Volet sécurité (trame signée) | [`R1-volet-securite.pdf`](R1-volet-securite.pdf) | S3 ⚠ |
 | R2 — Fiche exigences non fonctionnelles | [`R2-fiche-exigences-non-fonctionnelles.pdf`](R2-fiche-exigences-non-fonctionnelles.pdf) | S4 ⚠ |
-| R3 — Journal de décisions cyber : PDF du 28/11/2026, généré depuis [`../R3-journal-decisions-cyber.md`](../R3-journal-decisions-cyber.md) (la source, D-01 à D-51) ; à régénérer quand le journal sera clos, en fin de S9 | [`R3-journal-decisions-cyber.pdf`](R3-journal-decisions-cyber.pdf) | S9 ⚠ |
+| R3 — Journal de décisions cyber : PDF du 29/11/2026, généré depuis [`../R3-journal-decisions-cyber.md`](../R3-journal-decisions-cyber.md) (la source, D-01 à D-54) ; à régénérer quand le journal sera clos, en fin de S9 | [`R3-journal-decisions-cyber.pdf`](R3-journal-decisions-cyber.pdf) | S9 ⚠ |
 | R4 — Rapport de recette sécurité | [`R4-rapport-recette-securite.pdf`](R4-rapport-recette-securite.pdf) | S9 ⚠ |
 | R5 — Note de sécurité résiduelle | [`R5-note-securite-residuelle.pdf`](R5-note-securite-residuelle.pdf) | S10 ⚠ |
 | Plan de recette et PV de recette fonctionnelle : PV rempli, décision et signature du MOA à venir | [`plan-de-recette-et-PV.pdf`](plan-de-recette-et-PV.pdf) | S8 et S9 ⚠ |
