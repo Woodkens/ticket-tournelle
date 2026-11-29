@@ -14,6 +14,7 @@ use Symfony\Component\Console\Input\InputArgument;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Style\SymfonyStyle;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
  * Charge les salles (et, si on veut, leurs équipements) à partir d'un fichier CSV (H10, D-31).
@@ -35,6 +36,7 @@ final class ImportSallesCommand extends Command
         private readonly EntityManagerInterface $entityManager,
         private readonly SalleRepository $salles,
         private readonly JournalAuditLogger $journal,
+        private readonly TranslatorInterface $translator,
     ) {
         parent::__construct();
     }
@@ -94,7 +96,8 @@ final class ImportSallesCommand extends Command
             null,
             null,
             null,
-            sprintf('%d salles, %d équipements (console)', $sallesCreees, $equipementsCrees),
+            // Détail en français, accordé avec chaque nombre : « 1 salle, aucun équipement (console) » (D-53)
+            $this->translator->trans('audit.trace.rooms_imported', ['%salles%' => $sallesCreees, '%equipements%' => $equipementsCrees], 'messages', 'fr'),
         );
 
         $io->success(sprintf('%d salle(s) et %d équipement(s) ajoutés. Les lignes déjà présentes n\'ont pas été modifiées.', $sallesCreees, $equipementsCrees));

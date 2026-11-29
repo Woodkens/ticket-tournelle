@@ -31,7 +31,7 @@ final class LangueProfilTest extends FonctionnelTestCase
 
         // Déconnexion, puis reconnexion depuis l'écran de connexion en français : on revient en anglais
         $page = $this->client->followRedirect();
-        $this->client->submit($page->filter('form[action="/logout"]')->form());
+        $this->client->submit($page->filter('form[action$="/logout"]')->form());
         $this->assertNonConnecte();
 
         // Nouveau navigateur (aucune page gardée) : on arrive sur « Mes tickets » en anglais

@@ -16,6 +16,7 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
  * Import CSV des personnels (C1, H3) en deux temps :
@@ -58,6 +59,7 @@ final class ImportController extends AbstractController
         GestionComptes $comptes,
         EntityManagerInterface $entityManager,
         JournalAuditLogger $journal,
+        TranslatorInterface $translator,
     ): Response {
         if (!$this->isCsrfTokenValid('import-confirmer', (string) $request->request->get('_csrf_token'))) {
             throw $this->createAccessDeniedException('Jeton CSRF invalide.');
@@ -78,13 +80,15 @@ final class ImportController extends AbstractController
         \assert($acteur instanceof Utilisateur);
 
         // Une seule transaction : si une création échoue, AUCUN compte n'est créé
-        $crees = $entityManager->wrapInTransaction(function () use ($rapport, $comptes, $acteur, $journal): array {
+        $crees = $entityManager->wrapInTransaction(function () use ($rapport, $comptes, $acteur, $journal, $translator): array {
             $crees = [];
             foreach ($rapport->lignes as $ligne) {
                 \assert(null !== $ligne->role);
                 $crees[] = $comptes->creer($acteur, $ligne->email, $ligne->nom, $ligne->prenom, $ligne->role, origine: 'import');
             }
-            $journal->tracer(ActionAudit::ImportComptes, $acteur, null, null, sprintf('%d comptes créés', \count($crees)));
+            // Détail en français, comme tout le journal, accordé avec le nombre : « 1 compte créé » (D-53)
+            $detail = $translator->trans('audit.trace.accounts_created', ['%nombre%' => \count($crees)], 'messages', 'fr');
+            $journal->tracer(ActionAudit::ImportComptes, $acteur, null, null, $detail);
 
             return $crees;
         });
@@ -94,7 +98,7 @@ final class ImportController extends AbstractController
             $comptes->envoyerActivation($acteur, $compte);
         }
 
-        $this->addFlash('success', ['cle' => 'admin.flash.imported', 'params' => ['%nombre%' => (string) \count($crees)]]);
+        $this->addFlash('success', ['cle' => 'admin.flash.imported', 'params' => ['%nombre%' => \count($crees)]]);
 
         return $this->redirectToRoute('app_admin_comptes');
     }

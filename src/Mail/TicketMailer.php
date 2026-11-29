@@ -5,6 +5,7 @@ namespace App\Mail;
 use App\Entity\Ticket;
 use App\Entity\Utilisateur;
 use App\Enum\EvenementNotification;
+use App\Enum\StatutTicket;
 use Symfony\Bridge\Twig\Mime\TemplatedEmail;
 use Symfony\Component\Mailer\MailerInterface;
 use Symfony\Component\Mime\Address;
@@ -28,10 +29,14 @@ final class TicketMailer
     ) {
     }
 
-    public function envoyer(Utilisateur $destinataire, Ticket $ticket, EvenementNotification $evenement): void
+    /**
+     * @param StatutTicket $statutNotifie statut du ticket au moment de la notification (D-54) : l'e-mail part après la
+     *                                    réponse, et le ticket a pu changer entre-temps
+     */
+    public function envoyer(Utilisateur $destinataire, Ticket $ticket, EvenementNotification $evenement, StatutTicket $statutNotifie): void
     {
         $langue = $destinataire->getLangue()->value;
-        $statut = $this->translator->trans('ticket.status.'.$ticket->getStatut()->value, [], 'messages', $langue);
+        $statut = $this->translator->trans('ticket.status.'.$statutNotifie->value, [], 'messages', $langue);
         $parametres = ['%numero%' => (string) $ticket->getId(), '%statut%' => $statut];
 
         $email = (new TemplatedEmail())

@@ -20,11 +20,15 @@
                     data-notification="{{ notification.id }}">
                     <span>
                         {% if not notification.lue %}<span class="badge text-bg-danger me-1">{{ 'notification.unread'|trans }}</span>{% endif %}
-                        {# La notification ne contient aucun texte du ticket : seulement son numéro et son statut actuel #}
-                        {% if notification.ticket %}
+                        {# La notification ne contient aucun texte du ticket : seulement son numéro et le statut ANNONCÉ,
+                           enregistré au moment de la notification (D-54), et non le statut actuel du ticket #}
+                        {% if notification.ticket and notification.evenement.value == 'statut' and notification.statutNotifie is null %}
+                            {# Notification enregistrée avant ce correctif : le statut annoncé n'a pas été gardé #}
+                            {{ 'notification.status_changed'|trans({'%numero%': notification.ticket.id}) }}
+                        {% elseif notification.ticket %}
                             {{ ('notification.event.' ~ notification.evenement.value)|trans({
                                 '%numero%': notification.ticket.id,
-                                '%statut%': ('ticket.status.' ~ notification.ticket.statut.value)|trans,
+                                '%statut%': ('ticket.status.' ~ (notification.statutNotifie ?? notification.ticket.statut).value)|trans,
                             }) }}
                         {% else %}
                             {{ 'notification.no_ticket'|trans }}

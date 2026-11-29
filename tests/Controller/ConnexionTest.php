@@ -170,7 +170,7 @@ final class ConnexionTest extends FonctionnelTestCase
         $sessionConnectee = $this->client->getCookieJar()->get('MOCKSESSID')->getValue();
 
         // Le bouton de l'en-tête envoie un POST avec son jeton CSRF
-        $this->client->submit($page->filter('form[action="/logout"]')->form());
+        $this->client->submit($page->filter('form[action$="/logout"]')->form());
 
         self::assertResponseRedirects('/fr/login');
         $this->assertNonConnecte();
@@ -190,7 +190,7 @@ final class ConnexionTest extends FonctionnelTestCase
         $this->creerUtilisateur(self::EMAIL, $motDePasse);
         $this->seConnecter(self::EMAIL, $motDePasse);
 
-        $this->client->request('GET', '/logout');
+        $this->client->request('GET', '/fr/logout');
         self::assertResponseStatusCodeSame(405);
 
         // Toujours connecté
@@ -204,7 +204,7 @@ final class ConnexionTest extends FonctionnelTestCase
         $this->creerUtilisateur(self::EMAIL, $motDePasse);
         $this->seConnecter(self::EMAIL, $motDePasse);
 
-        $this->client->request('POST', '/logout');
+        $this->client->request('POST', '/fr/logout');
         self::assertResponseStatusCodeSame(403);
 
         $this->client->request('GET', '/fr');

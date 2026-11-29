@@ -130,11 +130,14 @@ final class NotificationsTicket
             return; // un compte désactivé ne reçoit plus rien
         }
 
-        $this->entityManager->persist(new Notification($destinataire, CanalNotification::Email, $evenement, $ticket));
+        $notification = new Notification($destinataire, CanalNotification::Email, $evenement, $ticket);
+        $this->entityManager->persist($notification);
 
-        // L'envoi se fait après la réponse (hors mode debug) : la page ne dépend pas de la vitesse du serveur SMTP
+        // L'envoi se fait après la réponse (hors mode debug) : la page ne dépend pas de la vitesse du serveur SMTP.
+        // L'e-mail annonce le statut photographié dans la notification, pas celui qu'aura le ticket au moment de l'envoi (D-54).
         $mailer = $this->mailer;
-        $this->apresReponse->planifier(static fn () => $mailer->envoyer($destinataire, $ticket, $evenement));
+        $statut = $notification->getStatutNotifie() ?? $ticket->getStatut();
+        $this->apresReponse->planifier(static fn () => $mailer->envoyer($destinataire, $ticket, $evenement, $statut));
     }
 
     private function estLeMeme(?Utilisateur $a, ?Utilisateur $b): bool

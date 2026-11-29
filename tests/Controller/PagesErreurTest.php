@@ -55,7 +55,7 @@ final class PagesErreurTest extends WebTestCase
         $this->client->submit($formulaire);
 
         // Personne connectée + déconnexion forgée sans jeton CSRF : refusée avec la page 403
-        $page = $this->client->request('POST', '/logout');
+        $page = $this->client->request('POST', '/fr/logout');
 
         self::assertResponseStatusCodeSame(403);
         self::assertSelectorTextContains('h1', 'Accès refusé');
@@ -65,7 +65,7 @@ final class PagesErreurTest extends WebTestCase
     public function testAutreErreurAfficheLaPageGenerique(): void
     {
         // Méthode non autorisée (405) : gabarit générique, celui de l'erreur 500
-        $page = $this->client->request('GET', '/logout');
+        $page = $this->client->request('GET', '/fr/logout');
 
         self::assertResponseStatusCodeSame(405);
         self::assertSelectorTextContains('h1', 'Une erreur est survenue');

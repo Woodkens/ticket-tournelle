@@ -511,3 +511,42 @@ Binôme : William Matondo Ngongo · Woodkens Guervil. Une entrée par choix nota
 - **Justification** : la machine virtuelle respecte C3 (hébergement interne, sans cloud tiers, administré par le binôme), avec la même pile et les mêmes preuves P01 à P11 que celles prévues pour le lycée. Ses limites sont assumées et notées pour le R5 : le service ne fonctionne que lorsque le poste est allumé (ENF-24), et les sauvegardes comme la clé privée qui les déchiffre sont sur la même machine physique (ENF-19, RR-01).
 - **Lien** : C3, H7, ENF-19, ENF-24, R1 §3 et §5, D-43, D-47, RR-01 (R5), `docs/installation-vm.md`.
 - **Auteur** : binôme
+
+### D-52 — Pages d'erreur et déconnexion dans la langue de l'adresse
+- **Date** : 29/11/2026
+- **Contexte** : défaut trouvé en tournant la vidéo de démonstration. Avec un navigateur en anglais, `/fr/tickets/3` affichait « Access denied » et la déconnexion depuis `/fr/…` menait à `/en/login`. Cause : pour afficher une erreur, Symfony relance une sous-requête dont il remplace les attributs (`ErrorListener::duplicateRequest`), si bien que `_locale` est perdu ; quant à `/logout`, l'adresse n'a pas de langue. Dans les deux cas, `set_locale_from_accept_language` prend la langue du navigateur.
+- **Options étudiées** : couper `set_locale_from_accept_language` (les pages d'erreur de `/en` seraient alors en français) ; lire le Referer au moment de la déconnexion (en-tête facultatif, peu fiable) ; redonner `_locale` à la sous-requête d'erreur, et mettre la langue dans l'adresse de déconnexion.
+- **Choix** :
+  - Écouteur `LangueDesPagesDErreurSubscriber`, qui n'agit que sur la sous-requête d'erreur (attribut `exception`). Il prend la langue de la route demandée, sinon le préfixe `/fr` ou `/en` du chemin, et seulement `fr` ou `en`. Il passe à la priorité 20, avant le `LocaleListener` de Symfony (16) : le traducteur et la génération d'URL prennent donc tous deux la bonne langue.
+  - Route `/{_locale}/logout`, avec la règle d'accès public adaptée dans `security.yaml`.
+  - Lien « Retour à l'accueil » des pages d'erreur vers `app_home` (`/fr` ou `/en`) au lieu de `/`.
+- **Justification** : la langue est déjà dans chaque adresse de l'application (C2), et une page d'erreur ou une déconnexion doit la garder plutôt que de dépendre du réglage du navigateur. Les tests jouent chaque cas avec un navigateur réglé dans l'autre langue, la situation exacte de la démonstration, que les anciens tests (navigateur en français) ne voyaient pas.
+- **Lien** : C2, ENF-27, CdC §7, `tests/Controller/LangueDesErreursEtDeconnexionTest.php`.
+- **Auteur** : Woodkens
+
+### D-53 — Pluriels des libellés avec un nombre, au format ICU
+- **Date** : 29/11/2026
+- **Contexte** : défaut trouvé en tournant la vidéo de démonstration. Le libellé « Délai moyen de résolution (1 tickets résolus) » n'accordait pas le nom avec le nombre ; il en allait de même pour « (1 lignes) » dans le journal, la cloche, la liste des comptes, l'import des comptes et trois détails du journal d'audit.
+- **Options étudiées** : la syntaxe à barre verticale « singulier|pluriel » (ancienne syntaxe de Symfony, moins lisible) ; une condition dans chaque gabarit (texte en dur, contraire à C2) ; le format ICU de Symfony Translation.
+- **Choix** :
+  - Huit libellés de l'interface et trois détails du journal d'audit (comptes importés, salles importées, lignes exportées) passent dans `messages+intl-icu.fr.yaml` et `messages+intl-icu.en.yaml`, au format `{n, plural, =0 {…} one {…} other {…}}`.
+  - Le cas `=0` (« aucun », « aucune », « no ») n'est écrit que là où 0 peut vraiment s'afficher : la cloche, la liste des comptes, les indicateurs, le journal et l'import des salles.
+  - Les appels `trans()` ne changent pas : Symfony retire lui-même les `%` des paramètres. Les détails du journal restent en français, comme les autres.
+  - `TraductionsTest` lit aussi les fichiers ICU, et échoue si une clé est dans les deux formats. Le test `PlurielsTest` vérifie chaque libellé avec 0, 1 et 2, en français et en anglais.
+  - Laissés tels quels : les unités (« h », « j », « octets ») et les minimums fixes (« %min% caractères »), qui ne posent pas de problème d'accord.
+- **Justification** : ICU applique la règle de chaque langue (en français, 0 et 1 sont au singulier, selon CLDR), et tout le texte reste dans `translations/`, en français et en anglais. Les tests figent chaque forme, si bien qu'un pluriel oublié se voit dès la prochaine modification.
+- **Lien** : C2, ENF-27, D-40, `translations/messages+intl-icu.*.yaml`, `tests/I18n/PlurielsTest.php`.
+- **Auteur** : Woodkens
+
+### D-54 — Une notification garde le statut qu'elle annonce
+- **Date** : 29/11/2026
+- **Contexte** : défaut trouvé en tournant la vidéo de démonstration. Karim passe le ticket #3 de Claire en Assigné, En cours puis Résolu, et les trois notifications de Claire affichent toutes « Ticket #3 : statut « Résolu » ». Cause : la cloche affichait `notification.ticket.statut`, le statut ACTUEL du ticket. L'e-mail, envoyé après la réponse, lisait lui aussi le statut au moment de l'envoi.
+- **Options étudiées** : retrouver le statut dans `historique_statut` au moment de l'affichage (jointure fragile, avec plusieurs transitions possibles dans la même seconde) ; enregistrer le texte de la notification (il serait figé dans une seule langue, contraire à C2) ; enregistrer le statut annoncé dans la notification.
+- **Choix** :
+  - Nouvelle colonne `notification.statut_notifie`, ENUM des 8 statuts, `NULL` autorisé. Le MPD a été modifié d'abord (D-06), puis la migration `Version20261129120000`, dont le retour arrière est refusé parce qu'il supprimerait des données. Le MLD du CdC (§6.1) est mis à jour.
+  - Le statut est enregistré à la création de chaque notification, quel que soit son type, et l'e-mail reçoit ce même statut.
+  - Les notifications plus anciennes (`NULL`) affichent « Ticket #N : statut modifié ».
+  - Droits SQL vérifiés : `tt_app` a `SELECT, INSERT, UPDATE` sur toute la table `notification`, ce qui couvre la nouvelle colonne. Aucun GRANT n'est à refaire, puisque aucune table n'est créée.
+- **Justification** : une notification raconte un événement passé : elle doit dire ce qui a été annoncé à ce moment-là, pas l'état présent du ticket, que l'on voit en l'ouvrant. Garder un code de statut plutôt qu'un texte permet de l'afficher dans la langue de chaque personne.
+- **Lien** : US05, US08, C2, D-06, D-30, CdC §3.1 et §6.1, `tests/Controller/Ticket/StatutNotifieTest.php`.
+- **Auteur** : Woodkens

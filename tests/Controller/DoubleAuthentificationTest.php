@@ -76,7 +76,7 @@ final class DoubleAuthentificationTest extends FonctionnelTestCase
         $this->saisirCodeTotp($code);
         $this->client->request('GET', '/fr/admin/comptes');
         self::assertResponseIsSuccessful();
-        $this->client->submit($this->client->getCrawler()->filter('form[action="/logout"]')->form());
+        $this->client->submit($this->client->getCrawler()->filter('form[action$="/logout"]')->form());
 
         // Quelqu'un qui a vu le code par-dessus l'épaule le rejoue dans la même demi-minute : refusé
         $this->seConnecter(self::ADMIN, $motDePasse);
@@ -134,7 +134,7 @@ final class DoubleAuthentificationTest extends FonctionnelTestCase
         self::assertStringNotContainsString(substr($codes[0], 0, 4), json_encode($journal, \JSON_THROW_ON_ERROR));
 
         // Le même code une seconde fois : refusé (aucune ligne supprimée, le code est marqué utilisé)
-        $this->client->submit($this->client->getCrawler()->filter('form[action="/logout"]')->form());
+        $this->client->submit($this->client->getCrawler()->filter('form[action$="/logout"]')->form());
         $this->seConnecter(self::ADMIN, $motDePasse);
         $this->saisirCodeTotp($codes[0]);
         $this->client->request('GET', '/fr/admin/comptes');
@@ -210,7 +210,7 @@ final class DoubleAuthentificationTest extends FonctionnelTestCase
             }
 
             $this->client->request('GET', '/fr');
-            $this->client->submit($this->client->getCrawler()->filter('form[action="/logout"]')->form());
+            $this->client->submit($this->client->getCrawler()->filter('form[action$="/logout"]')->form());
         }
 
         // ENF-14 : chaque refus est journalisé, avec le compte et la page demandée

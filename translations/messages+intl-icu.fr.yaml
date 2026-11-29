@@ -1,0 +1,27 @@
+# Libellés qui contiennent un nombre : format ICU de Symfony Translation, pour accorder le nom avec le nombre (D-53).
+#   {n, plural, =0 {…} one {…} other {…}}   « # » est remplacé par le nombre.
+# En français, la catégorie « one » couvre 0 et 1 (règle CLDR). « =0 » donne un texte à part (« aucun… »), seulement
+# là où 0 peut réellement s'afficher. Les appels trans() gardent leurs paramètres %nom% : Symfony retire les « % ».
+# Une clé est dans ce fichier OU dans messages.fr.yaml, jamais dans les deux (vérifié par TraductionsTest).
+nav:
+    notifications: "{nombre, plural, =0 {Aucune notification non lue} one {# notification non lue} other {# notifications non lues}}"
+admin:
+    accounts:
+        page: "Page {page} sur {pages} ({total, plural, =0 {aucun compte} one {# compte} other {# comptes}})"
+    flash:
+        imported: "{nombre, plural, one {# compte créé. L'e-mail d'activation a été envoyé.} other {# comptes créés. Les e-mails d'activation ont été envoyés.}}"
+import:
+    preview:
+        ok: "{nombre, plural, one {# ligne vérifiée, aucune erreur.} other {# lignes vérifiées, aucune erreur.}} Aucun compte n'a encore été créé."
+        errors: "{erreurs, plural, one {# ligne en erreur} other {# lignes en erreur}} sur {nombre}. Aucun compte n'est créé : corrigez le fichier, puis envoyez-le de nouveau."
+        confirm: "{nombre, plural, one {Créer le compte} other {Créer les # comptes}}"
+indicators:
+    card:
+        resolution: "Délai moyen de résolution ({n, plural, =0 {aucun ticket résolu} one {# ticket résolu} other {# tickets résolus}})"
+audit:
+    page: "Page {page} sur {pages} ({total, plural, =0 {aucune ligne} one {# ligne} other {# lignes}})"
+    # Détails écrits dans le journal d'audit (toujours en français, comme les autres détails du journal)
+    trace:
+        accounts_created: "{nombre, plural, one {# compte créé} other {# comptes créés}}"
+        rooms_imported: "{salles, plural, =0 {aucune salle} one {# salle} other {# salles}}, {equipements, plural, =0 {aucun équipement} one {# équipement} other {# équipements}} (console)"
+        export_lines: "{filtres} ; {lignes, plural, =0 {aucune ligne} one {# ligne} other {# lignes}}"

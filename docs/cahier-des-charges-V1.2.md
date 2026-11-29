@@ -212,7 +212,7 @@ Clé primaire en gras, clé étrangère précédée de #.
 - COMMENTAIRE (**id\_commentaire**, contenu, visibilite, date\_creation, #id\_ticket, #id\_auteur)
 - HISTORIQUE\_STATUT (**id\_histo**, ancien\_statut, nouveau\_statut, date\_changement, motif, #id\_ticket, #id\_auteur (null))
 - PIECE\_JOINTE (**id\_piece**, nom\_fichier, type\_mime, taille, chemin, date\_depot, #id\_ticket, #id\_auteur)
-- NOTIFICATION (**id\_notification**, canal, evenement, lue, date\_envoi, #id\_destinataire, #id\_ticket (null))
+- NOTIFICATION (**id\_notification**, canal, evenement, statut\_notifie (null), lue, date\_envoi, #id\_destinataire, #id\_ticket (null))
 - JOURNAL\_AUDIT (**id\_log**, date\_action, action, ip, cible\_type, cible\_id, detail, #id\_acteur (null))
 
 Points de sécurité portés par le modèle : `mot_de_passe_hash` en Argon2id, jamais le mot de passe ; `totp_secret` chiffré ; `chemin` pointe vers un nom de fichier aléatoire stocké hors de la racine web. Le MPD (types, contraintes, index), produit en S4 et complété en S6, est dans docs/ticket_tournelle_mpd.sql.
