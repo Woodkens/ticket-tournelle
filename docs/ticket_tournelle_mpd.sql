@@ -198,6 +198,7 @@ CREATE TABLE notification (
   id_notification  INT UNSIGNED NOT NULL AUTO_INCREMENT,
   canal            ENUM('email','in_app') NOT NULL,
   evenement        ENUM('statut','critique','commentaire','affectation') NOT NULL,   -- ce qui s'est passé (S7, D-30)
+  statut_notifie   ENUM('nouveau','assigne','en_cours','en_attente','resolu','cloture','rejete','annule') NULL,   -- statut du ticket au moment de la notification (D-54) ; NULL = notification plus ancienne
   lue              BOOLEAN  NOT NULL DEFAULT FALSE,
   date_envoi       DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   id_destinataire  INT UNSIGNED NOT NULL,   -- reçoit (1,1)

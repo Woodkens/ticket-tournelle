@@ -381,6 +381,8 @@ notification:
     open: "Open"
     empty: "No notification."
     no_ticket: "Notification"
+    # Notification saved before fix D-54: the announced status was not kept
+    status_changed: "Ticket #%numero%: status changed"
     event:
         statut: "Ticket #%numero%: status \"%statut%\""
         critique: "CRITICAL ticket #%numero% to be handled"

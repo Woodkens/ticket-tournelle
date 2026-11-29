@@ -4,6 +4,7 @@ namespace App\Entity;
 
 use App\Enum\CanalNotification;
 use App\Enum\EvenementNotification;
+use App\Enum\StatutTicket;
 use App\Repository\NotificationRepository;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
@@ -30,6 +31,13 @@ class Notification
     #[ORM\Column(type: Types::ENUM, enumType: EvenementNotification::class)]
     private EvenementNotification $evenement;
 
+    /**
+     * Statut du ticket au moment où la notification a été créée (D-54) : la cloche l'affiche tel qu'il était annoncé,
+     * même si le ticket a changé depuis. NULL pour une notification enregistrée avant ce correctif.
+     */
+    #[ORM\Column(type: Types::ENUM, nullable: true, enumType: StatutTicket::class)]
+    private ?StatutTicket $statutNotifie;
+
     #[ORM\Column(options: ['default' => false])]
     private bool $lue = false;
 
@@ -50,6 +58,8 @@ class Notification
         $this->canal = $canal;
         $this->evenement = $evenement;
         $this->ticket = $ticket;
+        // Photographie du statut à cet instant : les transitions suivantes ne la changent plus
+        $this->statutNotifie = $ticket?->getStatut();
         $this->dateEnvoi = new \DateTimeImmutable();
     }
 
@@ -61,6 +71,11 @@ class Notification
     public function getEvenement(): EvenementNotification
     {
         return $this->evenement;
+    }
+
+    public function getStatutNotifie(): ?StatutTicket
+    {
+        return $this->statutNotifie;
     }
 
     public function isLue(): bool

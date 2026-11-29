@@ -381,6 +381,8 @@ notification:
     open: "Ouvrir"
     empty: "Aucune notification."
     no_ticket: "Notification"
+    # Notification enregistrée avant le correctif D-54 : le statut annoncé n'a pas été gardé
+    status_changed: "Ticket #%numero% : statut modifié"
     event:
         statut: "Ticket #%numero% : statut « %statut% »"
         critique: "Ticket CRITIQUE #%numero% à prendre en charge"

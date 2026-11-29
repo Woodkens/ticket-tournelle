@@ -537,3 +537,16 @@ Binôme : William Matondo Ngongo · Woodkens Guervil. Une entrée par choix nota
 - **Justification** : ICU applique la règle de chaque langue (en français, 0 et 1 sont au singulier, selon CLDR), et tout le texte reste dans `translations/`, en français et en anglais. Les tests figent chaque forme, si bien qu'un pluriel oublié se voit dès la prochaine modification.
 - **Lien** : C2, ENF-27, D-40, `translations/messages+intl-icu.*.yaml`, `tests/I18n/PlurielsTest.php`.
 - **Auteur** : Woodkens
+
+### D-54 — Une notification garde le statut qu'elle annonce
+- **Date** : 29/11/2026
+- **Contexte** : défaut trouvé en tournant la vidéo de démonstration. Karim passe le ticket #3 de Claire en Assigné, En cours puis Résolu, et les trois notifications de Claire affichent toutes « Ticket #3 : statut « Résolu » ». Cause : la cloche affichait `notification.ticket.statut`, le statut ACTUEL du ticket. L'e-mail, envoyé après la réponse, lisait lui aussi le statut au moment de l'envoi.
+- **Options étudiées** : retrouver le statut dans `historique_statut` au moment de l'affichage (jointure fragile, avec plusieurs transitions possibles dans la même seconde) ; enregistrer le texte de la notification (il serait figé dans une seule langue, contraire à C2) ; enregistrer le statut annoncé dans la notification.
+- **Choix** :
+  - Nouvelle colonne `notification.statut_notifie`, ENUM des 8 statuts, `NULL` autorisé. Le MPD a été modifié d'abord (D-06), puis la migration `Version20261129120000`, dont le retour arrière est refusé parce qu'il supprimerait des données. Le MLD du CdC (§6.1) est mis à jour.
+  - Le statut est enregistré à la création de chaque notification, quel que soit son type, et l'e-mail reçoit ce même statut.
+  - Les notifications plus anciennes (`NULL`) affichent « Ticket #N : statut modifié ».
+  - Droits SQL vérifiés : `tt_app` a `SELECT, INSERT, UPDATE` sur toute la table `notification`, ce qui couvre la nouvelle colonne. Aucun GRANT n'est à refaire, puisque aucune table n'est créée.
+- **Justification** : une notification raconte un événement passé : elle doit dire ce qui a été annoncé à ce moment-là, pas l'état présent du ticket, que l'on voit en l'ouvrant. Garder un code de statut plutôt qu'un texte permet de l'afficher dans la langue de chaque personne.
+- **Lien** : US05, US08, C2, D-06, D-30, CdC §3.1 et §6.1, `tests/Controller/Ticket/StatutNotifieTest.php`.
+- **Auteur** : Woodkens
