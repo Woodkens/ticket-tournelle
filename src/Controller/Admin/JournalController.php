@@ -14,6 +14,7 @@ use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
  * Écran « Journal d'audit » (US19, ENF-17, D-39) : LECTURE SEULE, réservé à l'administrateur avec la double
@@ -28,6 +29,7 @@ final class JournalController extends AbstractController
     public function __construct(
         private readonly JournalAuditRepository $journalAudit,
         private readonly JournalAuditLogger $journal,
+        private readonly TranslatorInterface $translator,
     ) {
     }
 
@@ -80,7 +82,9 @@ final class JournalController extends AbstractController
             ];
         }
 
-        $this->journal->tracer(ActionAudit::JournalExporte, $this->admin(), null, null, sprintf('%s ; %d lignes', $this->resume($filtres, 1), \count($lignes) - 1));
+        // Détail en français, accordé avec le nombre de lignes exportées (D-53)
+        $detail = $this->translator->trans('audit.trace.export_lines', ['%filtres%' => $this->resume($filtres, 1), '%lignes%' => \count($lignes) - 1], 'messages', 'fr');
+        $this->journal->tracer(ActionAudit::JournalExporte, $this->admin(), null, null, $detail);
 
         return CsvSecurise::reponse($lignes, 'journal-audit-'.(new \DateTimeImmutable('now', $paris))->format('Y-m-d').'.csv');
     }

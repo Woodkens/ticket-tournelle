@@ -523,3 +523,17 @@ Binôme : William Matondo Ngongo · Woodkens Guervil. Une entrée par choix nota
 - **Justification** : la langue est déjà dans chaque adresse de l'application (C2), et une page d'erreur ou une déconnexion doit la garder plutôt que de dépendre du réglage du navigateur. Les tests jouent chaque cas avec un navigateur réglé dans l'autre langue, la situation exacte de la démonstration, que les anciens tests (navigateur en français) ne voyaient pas.
 - **Lien** : C2, ENF-27, CdC §7, `tests/Controller/LangueDesErreursEtDeconnexionTest.php`.
 - **Auteur** : Woodkens
+
+### D-53 — Pluriels des libellés avec un nombre, au format ICU
+- **Date** : 29/11/2026
+- **Contexte** : défaut trouvé en tournant la vidéo de démonstration. Le libellé « Délai moyen de résolution (1 tickets résolus) » n'accordait pas le nom avec le nombre ; il en allait de même pour « (1 lignes) » dans le journal, la cloche, la liste des comptes, l'import des comptes et trois détails du journal d'audit.
+- **Options étudiées** : la syntaxe à barre verticale « singulier|pluriel » (ancienne syntaxe de Symfony, moins lisible) ; une condition dans chaque gabarit (texte en dur, contraire à C2) ; le format ICU de Symfony Translation.
+- **Choix** :
+  - Huit libellés de l'interface et trois détails du journal d'audit (comptes importés, salles importées, lignes exportées) passent dans `messages+intl-icu.fr.yaml` et `messages+intl-icu.en.yaml`, au format `{n, plural, =0 {…} one {…} other {…}}`.
+  - Le cas `=0` (« aucun », « aucune », « no ») n'est écrit que là où 0 peut vraiment s'afficher : la cloche, la liste des comptes, les indicateurs, le journal et l'import des salles.
+  - Les appels `trans()` ne changent pas : Symfony retire lui-même les `%` des paramètres. Les détails du journal restent en français, comme les autres.
+  - `TraductionsTest` lit aussi les fichiers ICU, et échoue si une clé est dans les deux formats. Le test `PlurielsTest` vérifie chaque libellé avec 0, 1 et 2, en français et en anglais.
+  - Laissés tels quels : les unités (« h », « j », « octets ») et les minimums fixes (« %min% caractères »), qui ne posent pas de problème d'accord.
+- **Justification** : ICU applique la règle de chaque langue (en français, 0 et 1 sont au singulier, selon CLDR), et tout le texte reste dans `translations/`, en français et en anglais. Les tests figent chaque forme, si bien qu'un pluriel oublié se voit dès la prochaine modification.
+- **Lien** : C2, ENF-27, D-40, `translations/messages+intl-icu.*.yaml`, `tests/I18n/PlurielsTest.php`.
+- **Auteur** : Woodkens

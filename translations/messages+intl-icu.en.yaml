@@ -1,0 +1,26 @@
+# Labels that contain a number: Symfony Translation ICU format, so that the noun agrees with the number (D-53).
+#   {n, plural, =0 {…} one {…} other {…}}   "#" is replaced by the number.
+# "=0" gives a separate text ("no …") only where 0 can really be displayed.
+# A key lives in this file OR in messages.en.yaml, never in both (checked by TraductionsTest).
+nav:
+    notifications: "{nombre, plural, =0 {No unread notifications} one {# unread notification} other {# unread notifications}}"
+admin:
+    accounts:
+        page: "Page {page} of {pages} ({total, plural, =0 {no accounts} one {# account} other {# accounts}})"
+    flash:
+        imported: "{nombre, plural, one {# account created. The activation e-mail has been sent.} other {# accounts created. The activation e-mails have been sent.}}"
+import:
+    preview:
+        ok: "{nombre, plural, one {# line checked, no error.} other {# lines checked, no error.}} No account has been created yet."
+        errors: "{erreurs, plural, one {# line with errors} other {# lines with errors}} out of {nombre}. No account is created: fix the file, then upload it again."
+        confirm: "{nombre, plural, one {Create the account} other {Create the # accounts}}"
+indicators:
+    card:
+        resolution: "Average resolution time ({n, plural, =0 {no resolved tickets} one {# resolved ticket} other {# resolved tickets}})"
+audit:
+    page: "Page {page} of {pages} ({total, plural, =0 {no lines} one {# line} other {# lines}})"
+    # Details written in the audit log (always in French, like the other log details; English kept for consistency)
+    trace:
+        accounts_created: "{nombre, plural, one {# account created} other {# accounts created}}"
+        rooms_imported: "{salles, plural, =0 {no rooms} one {# room} other {# rooms}}, {equipements, plural, =0 {no equipment} one {# piece of equipment} other {# pieces of equipment}} (console)"
+        export_lines: "{filtres}; {lignes, plural, =0 {no lines} one {# line} other {# lines}}"

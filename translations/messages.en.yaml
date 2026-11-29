@@ -5,7 +5,6 @@ nav:
     dashboard: "Dashboard"
     my_tickets: "My tickets"
     declare: "Report an incident"
-    notifications: "Notifications: %nombre% unread"
     main: "Main navigation"
     language: "Language"
     logout: "Log out"
@@ -146,7 +145,6 @@ admin:
         pagination: "Table pages"
         previous: "Previous"
         next: "Next"
-        page: "Page %page% of %pages% (%total% accounts)"
         col:
             name: "Name"
             email: "E-mail"
@@ -190,7 +188,6 @@ admin:
         enabled: "The account has been re-enabled."
         totp_reset: "Two-factor authentication has been reset: it will be required again at the next login."
         activation_sent: "A new activation e-mail has been sent."
-        imported: "%nombre% accounts created. The activation e-mails have been sent."
     rule:
         self_disable: "You cannot disable your own account."
         self_demote: "You cannot remove your own administrator role."
@@ -214,12 +211,9 @@ import:
     check: "Check the file"
     preview:
         title: "Import preview"
-        ok: "%nombre% lines checked, no error. No account has been created yet."
-        errors: "%erreurs% lines with errors out of %nombre%. No account is created: fix the file, then upload it again."
         line: "Line"
         result: "Result"
         valid: "Valid"
-        confirm: "Create the %nombre% accounts"
         other_file: "Choose another file"
     error:
         too_big: "The file is larger than 1 MB."
@@ -430,7 +424,6 @@ indicators:
     by_month: "Volumes by month"
     card:
         declared: "Tickets reported"
-        resolution: "Average resolution time (%n% resolved tickets)"
         resolution_hours: "Average resolution time (hours)"
         on_time: "Handled within the deadline"
         recurrence: "Recurrence rate"
@@ -488,7 +481,6 @@ audit:
     read_only: "Read-only: the application can add lines to the log, never change or delete them. Your viewing is itself recorded."
     actor_search: "Actor (name or e-mail)"
     empty: "No line matches."
-    page: "Page %page% of %pages% (%total% lines)"
     note: "Times shown in Paris time. The CSV export uses the selected filters (10,000 lines at most)."
     col:
         date: "Date"

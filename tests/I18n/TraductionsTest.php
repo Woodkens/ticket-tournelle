@@ -21,7 +21,9 @@ use Symfony\Component\Yaml\Yaml;
  *  1. les fichiers fr et en de chaque domaine ont exactement les mêmes clés ;
  *  2. chaque clé écrite en toutes lettres dans le code ou les gabarits existe dans les deux langues ;
  *  3. chaque clé construite à partir d'une liste fixe (statuts, priorités, rôles…) existe dans les deux langues ;
- *  4. une page affichée en anglais ne contient aucun texte français de l'application.
+ *  4. une page affichée en anglais ne contient aucun texte français de l'application ;
+ *  5. une clé est soit dans messages.*.yaml, soit dans messages+intl-icu.*.yaml (pluriels ICU, D-53), jamais dans les
+ *     deux : sinon on ne saurait pas laquelle Symfony affiche.
  */
 final class TraductionsTest extends FonctionnelTestCase
 {
@@ -41,6 +43,23 @@ final class TraductionsTest extends FonctionnelTestCase
                 self::assertNotSame('', trim($texte), "Traduction vide : $domaine.$cle");
             }
         }
+    }
+
+    public function testAucuneCleALaFoisDansLesDeuxFormats(): void
+    {
+        $verifies = 0;
+        foreach (self::DOMAINES as $domaine) {
+            foreach (['fr', 'en'] as $langue) {
+                $icu = $this->fichier("$domaine+intl-icu.$langue.yaml");
+                if ([] === $icu) {
+                    continue;
+                }
+                $verifies++;
+                $enDouble = array_keys(array_intersect_key($this->fichier("$domaine.$langue.yaml"), $icu));
+                self::assertSame([], $enDouble, "Clés présentes à la fois dans $domaine.$langue.yaml et dans $domaine+intl-icu.$langue.yaml.");
+            }
+        }
+        self::assertGreaterThan(0, $verifies, 'Aucun fichier ICU trouvé : le test ne vérifie rien.');
     }
 
     public function testChaqueCleEcriteDansLeCodeExiste(): void
@@ -184,9 +203,10 @@ final class TraductionsTest extends FonctionnelTestCase
                 if (($en[$cle] ?? null) === $texte || 'footer.text' === $cle) {
                     continue; // identique dans les deux langues (nom propre, mot commun)
                 }
-                foreach (preg_split('/%[a-z_]+%|\{\{[^}]*\}\}/', $texte) ?: [] as $morceau) {
+                // On coupe aussi autour de la syntaxe ICU ({n, plural, one {…} other {…}}, « # ») pour ne garder que le texte
+                foreach (preg_split('/%[a-z_]+%|\{\{[^}]*\}\}|[{}#]/', $texte) ?: [] as $morceau) {
                     $morceau = trim($morceau, " \t\n.,:;«»()\"'");
-                    if (mb_strlen($morceau) >= 12 && str_contains($morceau, ' ')) {
+                    if (mb_strlen($morceau) >= 12 && str_contains($morceau, ' ') && !str_contains($morceau, 'plural,')) {
                         $morceaux[] = $morceau;
                     }
                 }
@@ -216,12 +236,25 @@ final class TraductionsTest extends FonctionnelTestCase
         return false;
     }
 
-    /** @return array<string, string> clé « a.b.c » => texte */
+    /**
+     * Toutes les traductions d'un domaine dans une langue : le fichier classique et, s'il existe, le fichier ICU
+     * des pluriels (domaine+intl-icu), que Symfony réunit dans le même domaine.
+     *
+     * @return array<string, string> clé « a.b.c » => texte
+     */
     private function catalogue(string $domaine, string $langue): array
     {
         static $cache = [];
 
-        return $cache[$domaine.$langue] ??= self::aplatir(Yaml::parseFile(\dirname(__DIR__, 2)."/translations/$domaine.$langue.yaml") ?? []);
+        return $cache[$domaine.$langue] ??= $this->fichier("$domaine.$langue.yaml") + $this->fichier("$domaine+intl-icu.$langue.yaml");
+    }
+
+    /** @return array<string, string> clé « a.b.c » => texte ; tableau vide si le fichier n'existe pas */
+    private function fichier(string $nom): array
+    {
+        $chemin = \dirname(__DIR__, 2).'/translations/'.$nom;
+
+        return is_file($chemin) ? self::aplatir(Yaml::parseFile($chemin) ?? []) : [];
     }
 
     /** @return array<string, string> */
