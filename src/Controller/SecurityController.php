@@ -43,9 +43,10 @@ final class SecurityController extends AbstractController
     /**
      * Déconnexion : uniquement en POST (un simple lien ou une image ne peut pas déconnecter quelqu'un),
      * avec un jeton CSRF vérifié par le pare-feu. Cette méthode n'est jamais exécutée :
-     * le pare-feu intercepte la requête avant.
+     * le pare-feu intercepte la requête avant. La langue est dans l'adresse (/fr/logout) : après la déconnexion, on
+     * revient à l'écran de connexion dans la langue de la page quittée, et non dans celle du navigateur (D-52).
      */
-    #[Route('/logout', name: 'app_logout', methods: ['POST'])]
+    #[Route('/{_locale}/logout', name: 'app_logout', requirements: ['_locale' => 'fr|en'], methods: ['POST'])]
     public function logout(): never
     {
         throw new \LogicException('Cette méthode est interceptée par le pare-feu (clé « logout » de security.yaml).');

@@ -69,7 +69,7 @@ security:
         # Activation, réinitialisation, mot de passe oublié : on n'est pas encore connecté
         - { path: '^/(fr|en)/(mot-de-passe-oublie|compte/mot-de-passe/)', roles: PUBLIC_ACCESS }
         # La déconnexion reste possible pendant la saisie du code TOTP (elle exige toujours POST + CSRF)
-        - { path: '^/logout$', roles: PUBLIC_ACCESS }
+        - { path: '^/(fr|en)/logout$', roles: PUBLIC_ACCESS }
         # Saisie du code : réservée à un compte dont le mot de passe vient d'être vérifié
         - { path: '^/2fa', roles: IS_AUTHENTICATED_2FA_IN_PROGRESS }
         # Administration : rôle admin, accordé seulement une fois la 2FA validée

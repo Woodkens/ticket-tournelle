@@ -250,7 +250,7 @@ final class ComptesAdminTest extends FonctionnelTestCase
         $this->gestion()->desactiver($this->adminRecharge(), $this->recharger($compte));
 
         // L'administrateur se déconnecte, la personne désactivée essaie d'entrer avec le bon mot de passe
-        $this->client->submit($this->client->request('GET', '/fr/admin/comptes')->filter('form[action="/logout"]')->form());
+        $this->client->submit($this->client->request('GET', '/fr/admin/comptes')->filter('form[action$="/logout"]')->form());
         $page = $this->seConnecter('claire.martin@latournelle.example', $motDePasse);
 
         self::assertSame(self::MESSAGE_GENERIQUE, $page->filter('.alert-danger')->text());
